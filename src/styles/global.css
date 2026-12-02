@@ -919,7 +919,7 @@ article .prose > p:first-child::first-letter {
 }
 
 .pager a + a,
-.pager span + a {
+.pager > span + a {
 	padding-left: 32px;
 	border-left: 1px solid var(--ink);
 }
@@ -1044,13 +1044,14 @@ article .prose > p:first-child::first-letter {
 	}
 
 	.pager a + a,
-	.pager span + a {
+	.pager > span + a {
 		padding-left: 0;
 		border-left: 0;
 		border-top: 1px solid var(--ink);
 	}
 
-	.pager span {
+	/* 只藏占位用的空 span，别把标题里的 span 也藏掉 */
+	.pager > span {
 		display: none;
 	}
 }

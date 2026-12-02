@@ -1,5 +1,5 @@
 ---
-import type { Post } from '../lib/posts';
+import { type Post, seriesUrl } from '../lib/posts';
 
 interface Props {
 	series: { name: string; id: string; posts: Post[] }[];
@@ -12,7 +12,7 @@ const { series } = Astro.props;
 	{
 		series.map((group) => (
 			<li>
-				<a href={`/archive/#${group.id}`}>
+				<a href={seriesUrl(group.id)}>
 					<span class="series__name">{group.name}</span>
 					<span class="series__count">{group.posts.length} 篇</span>
 				</a>

@@ -68,7 +68,7 @@ export function groupBySeries(posts: Post[]) {
 		groups.set(name, [post, ...(groups.get(name) ?? [])]);
 	}
 	return [...groups]
-		.map(([name, list]) => ({ name, id: name.trim().replace(/\s+/g, '-'), posts: list }))
+		.map(([name, list]) => ({ name, id: urlSlug(name), posts: list }))
 		.sort((a, b) => Number(a.name === UNGROUPED) - Number(b.name === UNGROUPED));
 }
 
@@ -81,8 +81,28 @@ export function tagCounts(posts: Post[]) {
 	return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
 }
 
+/**
+ * 把标签名、系列名变成能放进网址和锚点的写法：字母、数字（含中文）和 _ - . 原样保留，
+ * 其余字符按 UTF-8 写成 ~ 加两位十六进制，例如 C# → C~23、LLM 推理 → LLM~20推理。
+ * 不同的名字一定得到不同的结果。
+ *
+ * 不直接用 encodeURIComponent：Astro 生成目录时会把 # ? 这类字符再编码一次，
+ * 链接和实际路径就对不上了。开头的点也转掉，免得生成隐藏目录。
+ */
+export function urlSlug(name: string) {
+	return name.replace(/^\.|[^\p{L}\p{N}_.-]/gu, (char) =>
+		[...new TextEncoder().encode(char)]
+			.map((byte) => `~${byte.toString(16).toUpperCase().padStart(2, '0')}`)
+			.join(''),
+	);
+}
+
 export function tagUrl(tag: string) {
-	return `/tags/${encodeURIComponent(tag)}/`;
+	return `/tags/${encodeURIComponent(urlSlug(tag))}/`;
+}
+
+export function seriesUrl(id: string) {
+	return `/archive/#${encodeURIComponent(id)}`;
 }
 
 /** 去掉 Markdown 记号的正文，给站内搜索用 */
