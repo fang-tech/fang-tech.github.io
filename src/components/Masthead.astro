@@ -1,0 +1,34 @@
+---
+import Search from './Search.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE_TITLE } from '../consts';
+
+interface Props {
+	current?: 'archive' | 'tags' | 'about';
+	left: string;
+	right: string;
+}
+
+const { current, left, right } = Astro.props;
+const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
+---
+
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="mast wrap">
+	<div class="mast__bar">
+		<a class="mast__name" href="/">{SITE_TITLE}</a>
+		<nav class="mast__nav" aria-label="站点">
+			<a href="/archive/" aria-current={mark('archive')}>目录</a>
+			<a href="/tags/" aria-current={mark('tags')}>标签</a>
+			<a href="/about/" aria-current={mark('about')}>关于</a>
+		</nav>
+		<div class="mast__tools">
+			<Search placeholder="搜索" />
+			<ThemeToggle />
+		</div>
+	</div>
+	<div class="mast__rule">
+		<span>{left}</span>
+		<span>{right}</span>
+	</div>
+</header>

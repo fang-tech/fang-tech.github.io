@@ -1,0 +1,27 @@
+---
+import { numDate, type Post, postUrl, summary } from '../lib/posts';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="rows">
+	{
+		posts.map((post) => (
+			<li>
+				<a class="rows__item" href={postUrl(post)}>
+					<span class="rows__main">
+						<span class="rows__title">{post.data.title}</span>
+						<span class="rows__desc">{summary(post)}</span>
+					</span>
+					<time class="rows__date" datetime={post.data.pubDate.toISOString()}>
+						{numDate(post.data.pubDate, '.')}
+					</time>
+				</a>
+			</li>
+		))
+	}
+</ol>

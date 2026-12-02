@@ -1,5 +1,6 @@
 # build output
 dist/
+tests/.dist/
 # generated types
 .astro/
 

@@ -1,0 +1,23 @@
+---
+import { projects } from '../data/projects';
+
+interface Props {
+	/** 最多显示几个；首页要一屏放完，所以会传一个上限 */
+	limit?: number;
+}
+
+const { limit = projects.length } = Astro.props;
+---
+
+<ul class="projects">
+	{
+		projects.slice(0, limit).map((project) => (
+			<li>
+				<a href={project.url}>
+					<span class="projects__name">{project.name}</span>
+					<span class="projects__desc">{project.description}</span>
+				</a>
+			</li>
+		))
+	}
+</ul>

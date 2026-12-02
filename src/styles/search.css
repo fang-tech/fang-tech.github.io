@@ -1,0 +1,87 @@
+/* 顶栏里的搜索小框：结果在框下面弹出。这里只管位置和收放，颜色和字体由各主题自己定。 */
+
+.search {
+	position: relative;
+}
+
+.search__field {
+	display: flex;
+	align-items: center;
+}
+
+.search__input {
+	min-width: 0;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: inherit;
+	font: inherit;
+	/* 小于 16px 时 iOS 会在聚焦时放大整个页面 */
+	font-size: 16px;
+}
+
+.search__input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.search__panel {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	z-index: 20;
+	width: min(440px, 92vw);
+	max-height: min(70vh, 560px);
+	overflow-y: auto;
+}
+
+.search__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.search__hit {
+	display: grid;
+	gap: 2px;
+}
+
+@media (max-width: 599px) {
+	/* 窄屏：平时只剩一个图标大小的入口，点一下展开成盖住整条顶栏的输入框。
+	   选择器多带一个 [data-search]，好压过各主题给搜索框定的宽度 */
+	.search[data-search] {
+		position: static;
+	}
+
+	.search[data-search] .search__field {
+		justify-content: center;
+		width: 44px;
+		padding-inline: 0;
+	}
+
+	.search[data-search] .search__input {
+		position: absolute;
+		width: 1px;
+		opacity: 0;
+	}
+
+	.search[data-search]:focus-within .search__field {
+		position: absolute;
+		inset: 0;
+		z-index: 21;
+		justify-content: flex-start;
+		width: auto;
+		padding-inline: 12px;
+	}
+
+	.search[data-search]:focus-within .search__input {
+		position: static;
+		flex: 1;
+		width: auto;
+		opacity: 1;
+	}
+
+	.search[data-search] .search__panel {
+		left: 0;
+		width: auto;
+	}
+}

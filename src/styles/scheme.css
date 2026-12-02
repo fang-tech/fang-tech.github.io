@@ -1,0 +1,13 @@
+/* 白天 / 黑夜：默认跟随系统，点过切换按钮后以 <html data-theme> 为准。各主题用 light-dark() 给出两套颜色。 */
+
+:root {
+	color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
