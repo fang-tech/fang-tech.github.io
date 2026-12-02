@@ -17,6 +17,7 @@ interface Props {
 const LATEST = 3;
 const SERIES = 5;
 const TAGS = 8;
+const PROJECTS = 3;
 
 const { posts } = Astro.props;
 const latest = posts.slice(0, LATEST);
@@ -78,7 +79,7 @@ const tags = tagCounts(posts);
 				}
 				<section id="projects" aria-labelledby="projects-title">
 					<h2 class="rail__label" id="projects-title">项目</h2>
-					<Projects />
+					<Projects limit={PROJECTS} />
 				</section>
 			</div>
 		</main>

@@ -17,6 +17,7 @@ interface Props {
 const SECOND = 2;
 const SERIES = 5;
 const TAGS = 8;
+const PROJECTS = 3;
 
 const { posts } = Astro.props;
 const [lead, ...rest] = posts;
@@ -102,7 +103,7 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 				}
 				<section id="projects" aria-labelledby="projects-title">
 					<h2 class="label" id="projects-title">项目</h2>
-					<Projects />
+					<Projects limit={PROJECTS} />
 				</section>
 			</div>
 		</main>
