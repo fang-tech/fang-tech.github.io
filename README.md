@@ -34,22 +34,13 @@ draft: false
 - `/about/`：关于页，内容在 `src/about.md`。
 - 项目：首页的一栏，内容在 `src/data/projects.ts`。
 
-## 候选设计
+## 样式
 
-`design/candidates` 分支里有四套候选设计，每套在 `src/themes/<id>/` 下有自己的首页、文章页、样式和字体。四套首页放的内容相同，样子不同。构建时用环境变量 `BLOG_THEME` 选一套，不设时用 `zha`：
+版式是大报的样子：灰白新闻纸、墨黑、一种报头红，站名只是顶栏上的一行小字。
 
-| id | 名字 | 样子 |
-| --- | --- | --- |
-| `kan` | 刊 | 大报版式：灰白新闻纸、墨黑、一种报头红；头条标题最大，下面并排两篇 |
-| `term` | 终端 | 等宽字加一种荧光绿：文章和系列都是可以用 `j` / `k` 选的行，底部有状态行 |
-| `ti` | 题 | 最新三篇的标题用特大的黑体排下去 |
-| `zha` | 札 | 细宋体的笔记，靠字号而不是粗细 |
-
-每套都有白天和黑夜两套颜色：默认跟随系统，顶栏的按钮可以切换并记住选择（`src/styles/scheme.css`、`src/components/ThemeToggle.astro`）。站名在每套里都只是顶栏上的一行小字。
-
-```sh
-BLOG_THEME=zha npm run dev
-```
+- 颜色、字号和版式都在 `src/styles/global.css`。开头的 `--paper`、`--ink`、`--accent` 三个变量各用 `light-dark(白天色, 黑夜色)` 给出两套颜色，其余颜色由它们混出来。
+- 白天 / 黑夜默认跟随系统，顶栏的按钮可以切换并记住选择（`src/styles/scheme.css`、`src/components/ThemeToggle.astro`）。`light-dark()` 需要 Chrome 123、Safari 17.5、Firefox 120 及以上。
+- 字体在 `astro.config.mjs` 里声明，构建时下载并随站点发布。
 
 ## 本地预览
 

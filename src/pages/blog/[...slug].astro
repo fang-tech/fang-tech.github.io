@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import Post from '@theme/Post.astro';
+import BlogPostLayout from '../../layouts/BlogPost.astro';
 import { getPublishedPosts, type Post as BlogPost } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -23,6 +23,6 @@ const { post, newer, older, number } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<Post post={post} headings={headings} newer={newer} older={older} number={number}>
+<BlogPostLayout post={post} headings={headings} newer={newer} older={older} number={number}>
 	<Content />
-</Post>
+</BlogPostLayout>

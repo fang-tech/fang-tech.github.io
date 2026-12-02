@@ -757,7 +757,8 @@ mark {
 	margin-top: 1.25em;
 }
 
-.prose > p:first-child::first-letter {
+/* 首字下沉只用在文章正文里，关于页这类短页面不用 */
+article .prose > p:first-child::first-letter {
 	float: left;
 	margin: 0.08em 0.12em 0 0;
 	font-size: 3.5em;

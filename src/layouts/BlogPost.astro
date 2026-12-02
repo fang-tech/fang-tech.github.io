@@ -1,10 +1,9 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import BaseHead from '../../components/BaseHead.astro';
-import { type Post, postUrl, readingStats, zhDate } from '../../lib/posts';
-import Foot from './Foot.astro';
-import Masthead from './Masthead.astro';
-import './kan.css';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Masthead from '../components/Masthead.astro';
+import { type Post, postUrl, readingStats, zhDate } from '../lib/posts';
 
 interface Props {
 	post: Post;
@@ -89,6 +88,6 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 				)
 			}
 		</main>
-		<Foot />
+		<Footer />
 	</body>
 </html>

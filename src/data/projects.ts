@@ -4,7 +4,7 @@ export interface Project {
 	description: string;
 }
 
-/** 首页「项目」一栏。说明文字取自各仓库自己的简介。 */
+/** 首页「项目」一栏，最多显示三个；列表为空时这一栏不显示。说明文字取自各仓库自己的简介。 */
 export const projects: Project[] = [
 	{
 		name: 'metacodes',
