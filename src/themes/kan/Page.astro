@@ -1,0 +1,35 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Foot from './Foot.astro';
+import Masthead from './Masthead.astro';
+import './kan.css';
+
+interface Props {
+	title: string;
+	kicker?: string;
+	note?: string;
+	current?: 'archive' | 'tags' | 'about';
+}
+
+const { title, kicker, note, current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={`${title} · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Masthead current={current} left={kicker ?? '技术博客'} right={note ?? ''} />
+		<main id="main" class="wrap">
+			<header class="head head--page">
+				<h1>{title}</h1>
+			</header>
+			<div class="page">
+				<slot />
+			</div>
+		</main>
+		<Foot />
+	</body>
+</html>

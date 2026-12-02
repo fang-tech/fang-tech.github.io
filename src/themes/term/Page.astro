@@ -8,11 +8,12 @@ interface Props {
 	title: string;
 	kicker?: string;
 	note?: string;
-	current?: 'home' | 'tags' | 'about';
+	current?: 'archive' | 'tags' | 'about';
 }
 
 const { title, kicker, note, current } = Astro.props;
-const path = current === 'about' ? '~/about.md' : kicker ? `~/blog/tags/${title}` : '~/blog/tags';
+const path =
+	current === 'about' ? '~/about.md' : current === 'archive' ? '~/blog/' : kicker ? `~/blog/tags/${title}` : '~/blog/tags';
 ---
 
 <!doctype html>
@@ -41,7 +42,7 @@ const path = current === 'about' ? '~/about.md' : kicker ? `~/blog/tags/${title}
 		</main>
 		<footer class="mode">
 			<span class="mode__mode">READ</span>
-			<span class="mode__fill">{path.split('/').pop()}</span>
+			<span class="mode__fill">{path}</span>
 			<span>&copy; {new Date().getFullYear()} fang-tech</span>
 		</footer>
 	</body>

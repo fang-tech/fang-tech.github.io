@@ -60,7 +60,7 @@ export function seriesOf(post: Post) {
 	return post.data.series ?? post.data.tags[0] ?? UNGROUPED;
 }
 
-/** 按系列分组。系列内从旧到新（顺着读），系列之间按最近更新排，「其他」放最后。posts 新的在前。 */
+/** 按系列分组。系列内从旧到新（顺着读），系列之间按最近更新排，「其他」放最后。posts 新的在前。id 用作目录页里的锚点。 */
 export function groupBySeries(posts: Post[]) {
 	const groups = new Map<string, Post[]>();
 	for (const post of posts) {
@@ -68,7 +68,7 @@ export function groupBySeries(posts: Post[]) {
 		groups.set(name, [post, ...(groups.get(name) ?? [])]);
 	}
 	return [...groups]
-		.map(([name, list]) => ({ name, posts: list }))
+		.map(([name, list]) => ({ name, id: name.trim().replace(/\s+/g, '-'), posts: list }))
 		.sort((a, b) => Number(a.name === UNGROUPED) - Number(b.name === UNGROUPED));
 }
 

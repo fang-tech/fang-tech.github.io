@@ -72,12 +72,21 @@ function render(list: HTMLElement, entries: Entry[], words: string[]) {
 
 for (const box of document.querySelectorAll<HTMLElement>('[data-search]')) {
 	const input = box.querySelector<HTMLInputElement>('input')!;
+	const panel = box.querySelector<HTMLElement>('[data-search-panel]')!;
 	const list = box.querySelector<HTMLElement>('[data-search-results]')!;
 	const status = box.querySelector<HTMLElement>('[data-search-status]')!;
 
 	input.addEventListener('focus', loadIndex, { once: true });
+	// 结果面板只在框里有字、并且焦点还在搜索里时显示
+	input.addEventListener('focus', () => (panel.hidden = input.value.trim() === ''));
+	box.addEventListener('focusout', (event) => {
+		if (!box.contains(event.relatedTarget as Node | null)) panel.hidden = true;
+	});
+	// 点结果时不让输入框失焦，否则面板会在点击生效前收起（Safari 点链接不会把焦点移过去）
+	panel.addEventListener('mousedown', (event) => event.preventDefault());
 	input.addEventListener('input', async () => {
 		const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+		panel.hidden = words.length === 0;
 		if (words.length === 0) {
 			list.replaceChildren();
 			status.textContent = '';
@@ -98,12 +107,11 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-search]')) {
 		input.blur();
 	});
 
-	// 按 / 把光标放进搜索框；从别的页面点「搜索」过来（/#search）时也一样
+	// 按 / 把光标放进搜索框
 	document.addEventListener('keydown', (event) => {
 		const typing = document.activeElement instanceof HTMLInputElement;
 		if (event.key !== '/' || typing || event.metaKey || event.ctrlKey || event.altKey) return;
 		event.preventDefault();
 		input.focus();
 	});
-	if (location.hash === '#search') input.focus();
 }

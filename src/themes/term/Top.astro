@@ -1,10 +1,11 @@
 ---
+import Search from '../../components/Search.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { SITE_TITLE } from '../../consts';
 
 interface Props {
 	path: string;
-	current?: 'home' | 'tags' | 'about';
+	current?: 'archive' | 'tags' | 'about';
 }
 
 const { path, current } = Astro.props;
@@ -17,11 +18,13 @@ const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
 		<a href="/">{SITE_TITLE}</a>
 		<span>:{path}</span>
 	</p>
-	<nav aria-label="站点">
-		<a href="/" aria-current={mark('home')}>文章</a>
-		<a href="/tags/" aria-current={mark('tags')}>标签</a>
-		<a href="/#projects">项目</a>
-		<a href="/about/" aria-current={mark('about')}>关于</a>
+	<div class="top__right">
+		<nav aria-label="站点">
+			<a href="/archive/" aria-current={mark('archive')}>目录</a>
+			<a href="/tags/" aria-current={mark('tags')}>标签</a>
+			<a href="/about/" aria-current={mark('about')}>关于</a>
+		</nav>
+		<Search placeholder="搜索">/</Search>
 		<ThemeToggle />
-	</nav>
+	</div>
 </header>

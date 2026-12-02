@@ -1,0 +1,111 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Projects from '../../components/Projects.astro';
+import SeriesList from '../../components/SeriesList.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { groupBySeries, type Post, postUrl, readingStats, summary, tagCounts, zhDate } from '../../lib/posts';
+import Foot from './Foot.astro';
+import Masthead from './Masthead.astro';
+import './kan.css';
+
+interface Props {
+	posts: Post[];
+}
+
+// 首页要在一屏里放完，所以每一栏都有上限，多出来的去目录页和标签页看
+const SECOND = 2;
+const SERIES = 5;
+const TAGS = 8;
+
+const { posts } = Astro.props;
+const [lead, ...rest] = posts;
+const second = rest.slice(0, SECOND);
+const series = groupBySeries(posts);
+const tags = tagCounts(posts);
+const numberOf = (post: Post) => posts.length - posts.indexOf(post);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body class="home">
+		<Masthead
+			left={`技术博客 · 共 ${posts.length} 篇`}
+			right={lead ? `最近更新 ${zhDate(lead.data.pubDate)}` : ''}
+		/>
+		<main id="main" class="front wrap">
+			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
+			{!lead && <p class="standfirst">还没有文章。</p>}
+			{
+				lead && (
+					<div class="front__main">
+						<article class="lead">
+							<a class="lead__link" href={postUrl(lead)}>
+								<p class="kicker">最新文章{lead.data.tags.length > 0 && ` · ${lead.data.tags.join(' / ')}`}</p>
+								<h2 class="lead__title">
+									<span class="draw">{lead.data.title}</span>
+								</h2>
+								<p class="standfirst">{summary(lead)}</p>
+								<p class="meta">
+									<time datetime={lead.data.pubDate.toISOString()}>{zhDate(lead.data.pubDate)}</time> · 约{' '}
+									{readingStats(lead).minutes} 分钟
+								</p>
+							</a>
+						</article>
+						{second.length > 0 && (
+							<ol class="second">
+								{second.map((post) => (
+									<li>
+										<a href={postUrl(post)}>
+											<span class="numero">№ {numberOf(post)}</span>
+											<h2 class="second__title">
+												<span class="draw">{post.data.title}</span>
+											</h2>
+											<p class="second__desc">{summary(post)}</p>
+											<p class="meta">
+												<time datetime={post.data.pubDate.toISOString()}>{zhDate(post.data.pubDate)}</time>
+												{post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
+											</p>
+										</a>
+									</li>
+								))}
+							</ol>
+						)}
+					</div>
+				)
+			}
+			<div class="rail">
+				{
+					posts.length > 1 + second.length && (
+						<section aria-labelledby="series">
+							<h2 class="label" id="series">
+								系列
+								<a class="draw" href="/archive/">全部 {posts.length} 篇 →</a>
+							</h2>
+							<SeriesList series={series.slice(0, SERIES)} />
+						</section>
+					)
+				}
+				{
+					tags.length > 0 && (
+						<section aria-labelledby="tags">
+							<h2 class="label" id="tags">
+								标签
+								<a class="draw" href="/tags/">全部 {tags.length} 个 →</a>
+							</h2>
+							<TagCloud tags={tags.slice(0, TAGS)} />
+						</section>
+					)
+				}
+				<section id="projects" aria-labelledby="projects-title">
+					<h2 class="label" id="projects-title">项目</h2>
+					<Projects />
+				</section>
+			</div>
+		</main>
+		<Foot />
+	</body>
+</html>

@@ -1,4 +1,4 @@
-/* 「札」：一本摊开的笔记。首页不是目录，而是一篇接一篇的正文开头，日期和标签退到页边；标题用细的宋体，靠字号而不是粗细。白天是纸色，黑夜是灯下的墨蓝。 */
+/* 「札」：一本摊开的笔记。首页一屏放完，左边是最新三篇，右边是系列、标签、项目，搜索在顶栏；标题用细的宋体，靠字号而不是粗细。白天是纸色，黑夜是灯下的墨蓝。 */
 
 :root {
 	--bg: light-dark(#f6f3ea, #14171a);
@@ -117,6 +117,7 @@ a:focus-visible .draw {
 /* ---------- 顶栏 ---------- */
 
 .bar {
+	position: relative;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -128,13 +129,19 @@ a:focus-visible .draw {
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
+	white-space: nowrap;
 	font-weight: 700;
 }
 
-.bar nav {
+.bar nav,
+.bar__tools {
 	display: flex;
 	align-items: center;
 	gap: clamp(4px, 1.6vw, 20px);
+}
+
+.bar nav {
+	margin-left: auto;
 }
 
 .bar nav a,
@@ -161,16 +168,48 @@ a:focus-visible .draw {
 	cursor: pointer;
 }
 
-/* ---------- 首页：一篇接一篇 ---------- */
+/* ---------- 首页：一屏放完。左边最新三篇，右边系列、标签、项目 ---------- */
+
+.home {
+	display: flex;
+	flex-direction: column;
+	min-height: 100svh;
+}
+
+.home > .wrap,
+.home > div {
+	width: 100%;
+}
+
+.front {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+	column-gap: clamp(32px, 6vw, 88px);
+}
+
+.stream,
+.rail {
+	border-top: 1px solid var(--hair);
+}
 
 .stream {
+	display: grid;
+	grid-auto-rows: 1fr;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .entry {
-	padding-block: clamp(28px, 3.6vw, 48px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: clamp(4px, 1vh, 10px);
+	padding-block: clamp(10px, 2vh, 24px);
+}
+
+.entry + .entry {
 	border-top: 1px solid var(--hair);
 }
 
@@ -179,13 +218,16 @@ a:focus-visible .draw {
 }
 
 .note {
-	display: grid;
-	gap: 2px;
-	align-content: start;
-	padding-top: 0.7em;
+	overflow: hidden;
 	color: var(--muted);
 	font-size: 15px;
 	line-height: 1.7;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.note > * + * {
+	margin-left: 14px;
 }
 
 .note time {
@@ -197,71 +239,273 @@ a:focus-visible .draw {
 }
 
 .entry__title {
-	font-size: clamp(27px, 3.2vw, 42px);
+	/* 字号同时看屏幕的宽和高：最多两行，三篇都折成两行也还在一屏里 */
+	font-size: clamp(26px, min(3.4vw, 5.2vh), 54px);
 	font-weight: 300;
-	line-height: 1.3;
+	line-height: 1.25;
 	letter-spacing: -0.01em;
 	text-wrap: balance;
 }
 
 .entry__title a {
-	padding-block: 3px;
-}
-
-.entry:first-child .entry__title {
-	font-size: clamp(34px, 5.2vw, 68px);
-	line-height: 1.2;
+	padding-block: 4px;
 }
 
 .entry__body {
-	max-width: 34em;
-	margin-top: 14px;
-	font-size: clamp(17px, 1.4vw, 19px);
-	line-height: 1.9;
+	max-width: 36em;
+	font-size: clamp(16px, 2.1vh, 19px);
+	line-height: 1.8;
+}
+
+.entry__title,
+.entry__body,
+.projects__desc {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+/* 只留一行的用省略号截断 */
+.entry__body,
+.projects__desc {
+	display: block;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .lede {
 	font-weight: 700;
 }
 
-/* ---------- 首页下半：检索、按系列的目录、标签、项目。页边写这一段是什么，右边放内容 ---------- */
-
-.block {
-	padding-block: clamp(22px, 2.8vw, 36px);
-	border-top: 1px solid var(--hair);
+.rail {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: clamp(8px, 2vh, 28px);
+	padding-block: clamp(10px, 2.4vh, 28px);
 }
 
-main > .block:last-child {
-	margin-bottom: clamp(32px, 5vw, 72px);
-}
-
-.block__label {
-	display: grid;
-	gap: 2px;
-	align-content: start;
-	padding-top: 0.55em;
+.rail__label {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: clamp(2px, 0.8vh, 8px);
 	color: var(--accent);
 	font-size: 15px;
 	font-weight: 400;
-	line-height: 1.7;
 }
 
-.block__label span {
+.rail__label a {
 	color: var(--muted);
+	transition: color 150ms var(--ease);
+}
+
+.rail__label a:hover {
+	color: var(--accent);
 }
 
 .rows,
 .tags,
 .projects,
-.search__results {
+.series {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.rows li + li,
-.projects li + li {
+.series li + li,
+.rows li + li {
 	border-top: 1px solid var(--hair);
+}
+
+.series a {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding-block: clamp(3px, 0.8vh, 8px);
+}
+
+.series__name,
+.projects__name,
+.tags a {
+	font-size: clamp(16px, 2.3vh, 22px);
+	line-height: 1.5;
+}
+
+.series__name,
+.projects__name {
+	background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0 2px;
+	transition: background-size 240ms var(--ease);
+}
+
+.series a:hover .series__name,
+.projects a:hover .projects__name {
+	background-size: 100% 2px;
+}
+
+.series__count {
+	flex: none;
+	color: var(--muted);
+	font-size: 15px;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 20px;
+}
+
+/* 首页的标签最多三行，名字再长也不会把这一栏撑高 */
+.rail .tags {
+	max-height: calc(3 * 1.5 * clamp(16px, 2.3vh, 22px));
+	overflow: hidden;
+}
+
+.tags a {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 5px;
+	transition: color 150ms var(--ease);
+}
+
+.tags a:hover,
+.tags a[aria-current='page'] {
+	color: var(--accent);
+}
+
+.tags__count {
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.projects a {
+	display: grid;
+	/* 这一列不能被里面不折行的文字撑宽 */
+	grid-template-columns: minmax(0, 1fr);
+	padding-block: clamp(2px, 0.5vh, 6px);
+}
+
+.projects__name {
+	justify-self: start;
+}
+
+.projects__desc {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+/* ---------- 顶栏里的搜索 ---------- */
+
+.search__field {
+	gap: 8px;
+	width: clamp(130px, 14vw, 200px);
+	min-height: 44px;
+	border-bottom: 1px solid var(--ink);
+	background: var(--bg);
+	cursor: text;
+}
+
+.search__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.search__field::before {
+	content: '';
+	flex: none;
+	width: 11px;
+	height: 11px;
+	border: 1.5px solid var(--ink);
+	border-radius: 50%;
+	box-shadow: 5px 5px 0 -4px var(--ink);
+}
+
+.search__input {
+	flex: 1;
+	min-height: 40px;
+	padding: 0;
+}
+
+.search__input::placeholder {
+	color: var(--muted);
+}
+
+.search__input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+.search__panel {
+	margin-top: 8px;
+	padding: 4px 18px 10px;
+	background: var(--bg);
+	border: 1px solid var(--ink);
+}
+
+.search__status {
+	padding-block: 6px;
+	color: var(--muted);
+	font-size: 15px;
+}
+
+.search__hit {
+	padding-block: 10px;
+	border-top: 1px solid var(--hair);
+}
+
+.search__title {
+	font-size: 19px;
+}
+
+.search__hit:hover .search__title,
+.search__hit:focus-visible .search__title {
+	color: var(--accent);
+}
+
+.search__meta,
+.search__snippet {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+mark {
+	background: none;
+	color: var(--accent);
+	font-weight: 700;
+}
+
+/* ---------- 目录页、标签页、关于页 ---------- */
+
+.page > * + * {
+	margin-top: clamp(28px, 4vw, 48px);
+}
+
+.group {
+	scroll-margin-top: 24px;
+}
+
+.group__name {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--ink);
+	color: var(--accent);
+	font-size: 17px;
+	font-weight: 400;
+}
+
+.group__name span {
+	color: var(--muted);
+	font-size: 15px;
 }
 
 .rows__item {
@@ -304,127 +548,9 @@ main > .block:last-child {
 	font-variant-numeric: tabular-nums;
 }
 
-.tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 22px;
-}
-
-.tags a {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 6px;
+.page > .tags a {
 	min-height: 44px;
 	padding-top: 8px;
-	font-size: clamp(19px, 1.6vw, 22px);
-	transition: color 150ms var(--ease);
-}
-
-.tags a:hover,
-.tags a[aria-current='page'] {
-	color: var(--accent);
-}
-
-.tags__count {
-	color: var(--muted);
-	font-size: 14px;
-}
-
-.projects a {
-	display: grid;
-	gap: 2px;
-	padding-block: 12px;
-}
-
-.projects__name {
-	justify-self: start;
-	font-size: clamp(19px, 1.6vw, 22px);
-	background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0 2px;
-	transition: background-size 240ms var(--ease);
-}
-
-.projects a:hover .projects__name {
-	background-size: 100% 2px;
-}
-
-.projects__desc {
-	color: var(--muted);
-	font-size: 15px;
-	line-height: 1.7;
-}
-
-.search__label {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-}
-
-.search__input {
-	width: 100%;
-	min-height: 48px;
-	padding: 6px 0;
-	background: none;
-	border: 0;
-	border-bottom: 1px solid var(--ink);
-	border-radius: 0;
-	color: var(--ink);
-	font: inherit;
-	font-size: clamp(19px, 1.6vw, 22px);
-}
-
-.search__input::placeholder {
-	color: var(--muted);
-}
-
-.search__input:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 4px;
-}
-
-.search__status {
-	min-height: 1.7em;
-	margin-top: 6px;
-	color: var(--muted);
-	font-size: 15px;
-}
-
-.search__results li + li {
-	border-top: 1px solid var(--hair);
-}
-
-.search__hit {
-	display: grid;
-	gap: 2px;
-	padding-block: 12px;
-}
-
-.search__title {
-	font-size: clamp(19px, 1.6vw, 22px);
-}
-
-.search__hit:hover .search__title,
-.search__hit:focus-visible .search__title {
-	color: var(--accent);
-}
-
-.search__meta,
-.search__snippet {
-	color: var(--muted);
-	font-size: 15px;
-	line-height: 1.7;
-}
-
-mark {
-	background: none;
-	color: var(--accent);
-	font-weight: 700;
-}
-
-/* 标签页、关于页 */
-.page > * + * {
-	margin-top: clamp(28px, 4vw, 48px);
 }
 
 @keyframes settle {
@@ -446,7 +572,7 @@ mark {
 	justify-content: space-between;
 	align-items: center;
 	gap: 4px 24px;
-	min-height: 72px;
+	min-height: 52px;
 	border-top: 1px solid var(--hair);
 	color: var(--muted);
 	font-size: 15px;
@@ -470,6 +596,19 @@ mark {
 }
 
 /* ---------- 文章页 ---------- */
+
+.head .note,
+.pager .note {
+	display: grid;
+	gap: 2px;
+	align-content: start;
+	padding-top: 0.7em;
+	white-space: normal;
+}
+
+.head .note > * + * {
+	margin-left: 0;
+}
 
 .head {
 	padding-block: clamp(36px, 6vw, 84px) clamp(28px, 4vw, 48px);
@@ -693,20 +832,61 @@ mark {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.note {
-		grid-auto-flow: column;
-		justify-content: start;
-		gap: 14px;
+	/* 窄屏放不下两栏：改成上下排，标题和摘要不再截断，页面可以往下滑 */
+	.front {
+		display: block;
+	}
+
+	.rail {
+		border-top: 1px solid var(--hair);
+	}
+
+	.entry__title,
+	.entry__body {
+		display: block;
+	}
+
+	.note,
+	.entry__body,
+	.projects__desc {
+		white-space: normal;
+	}
+
+	.rail .tags {
+		max-height: none;
+		gap: 4px 20px;
+	}
+
+	/* 上下排之后地方够了，每一项都留出手指点得准的高度 */
+	.rail__label a,
+	.series a,
+	.tags a,
+	.projects a {
+		min-height: 44px;
+	}
+
+	.rail__label a {
+		display: inline-flex;
+	}
+
+	.rail__label a,
+	.tags a {
+		align-items: center;
+	}
+
+	.projects a {
+		align-content: center;
+	}
+
+	.head .note,
+	.pager .note {
+		display: block;
 		padding-top: 0;
 		margin-bottom: 10px;
 	}
 
-	.block__label {
-		grid-auto-flow: column;
-		justify-content: start;
-		gap: 14px;
-		padding-top: 0;
-		margin-bottom: 6px;
+	.head .note > * + * {
+		margin-left: 14px;
 	}
 
 	.rows__item {
@@ -723,9 +903,9 @@ mark {
 	}
 }
 
-@media (max-width: 419px) {
-	/* 站名本身就回首页，最窄的屏幕上省掉「文章」这一项 */
-	.bar nav a:first-child {
+@media (max-width: 379px) {
+	/* 最窄的手机上顶栏放不下三项：「关于」页脚里也有，这里先省掉 */
+	.bar nav a[href='/about/'] {
 		display: none;
 	}
 }

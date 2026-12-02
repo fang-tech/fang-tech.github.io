@@ -1,18 +1,22 @@
 ---
+import '../styles/search.css';
+
 interface Props {
 	placeholder?: string;
 }
 
-const { placeholder = '搜索文章' } = Astro.props;
+const { placeholder = '搜索' } = Astro.props;
 ---
 
-<div class="search" id="search" data-search>
+<div class="search" data-search>
 	<label class="search__field">
 		<span class="search__label"><slot>搜索</slot></span>
 		<input class="search__input" type="search" placeholder={placeholder} autocomplete="off" spellcheck="false" />
 	</label>
-	<p class="search__status" data-search-status aria-live="polite"></p>
-	<ol class="search__results" data-search-results></ol>
+	<div class="search__panel" data-search-panel hidden>
+		<p class="search__status" data-search-status aria-live="polite"></p>
+		<ol class="search__results" data-search-results></ol>
+	</div>
 </div>
 <script>
 	import '../scripts/search.ts';

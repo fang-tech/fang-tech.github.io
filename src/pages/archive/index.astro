@@ -1,0 +1,23 @@
+---
+import Page from '@theme/Page.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getPublishedPosts, groupBySeries } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const series = groupBySeries(posts);
+---
+
+<Page title="目录" note={`${posts.length} 篇 · ${series.length} 个系列`} current="archive">
+	{posts.length === 0 && <p>还没有文章。</p>}
+	{
+		series.map((group) => (
+			<section class="group" id={group.id} aria-labelledby={`${group.id}-title`}>
+				<h2 class="group__name" id={`${group.id}-title`}>
+					{group.name}
+					<span>{group.posts.length} 篇</span>
+				</h2>
+				<PostRows posts={group.posts} />
+			</section>
+		))
+	}
+</Page>

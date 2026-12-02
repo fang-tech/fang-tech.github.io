@@ -1,8 +1,7 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
-import PostRows from '../../components/PostRows.astro';
 import Projects from '../../components/Projects.astro';
-import Search from '../../components/Search.astro';
+import SeriesList from '../../components/SeriesList.astro';
 import TagCloud from '../../components/TagCloud.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import { groupBySeries, type Post, postUrl, readingStats, summary, tagCounts, zhDate } from '../../lib/posts';
@@ -14,7 +13,10 @@ interface Props {
 	posts: Post[];
 }
 
-const LATEST = 4;
+// 首页要在一屏里放完，所以每一栏都有上限，多出来的去目录页和标签页看
+const LATEST = 3;
+const SERIES = 5;
+const TAGS = 8;
 
 const { posts } = Astro.props;
 const latest = posts.slice(0, LATEST);
@@ -27,68 +29,58 @@ const tags = tagCounts(posts);
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
-		<Bar current="home" />
-		<main id="main" class="wrap">
+	<body class="home">
+		<Bar />
+		<main id="main" class="front wrap">
 			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
 			{posts.length === 0 && <p class="empty">还没有文章。</p>}
 			<ol class="stream">
 				{
 					latest.map((post) => (
-						<li class="entry row">
+						<li class="entry">
 							<p class="note">
 								<time datetime={post.data.pubDate.toISOString()}>{zhDate(post.data.pubDate)}</time>
 								{post.data.tags.length > 0 && <span class="note__tags">{post.data.tags.join(' · ')}</span>}
 								<span>约 {readingStats(post).minutes} 分钟</span>
 							</p>
-							<article>
-								<h2 class="entry__title">
-									<a class="draw" href={postUrl(post)}>
-										{post.data.title}
-									</a>
-								</h2>
-								<p class="entry__body">{summary(post)}</p>
-							</article>
+							<h2 class="entry__title">
+								<a class="draw" href={postUrl(post)}>
+									{post.data.title}
+								</a>
+							</h2>
+							<p class="entry__body">{summary(post)}</p>
 						</li>
 					))
 				}
 			</ol>
-			<section class="block row" aria-labelledby="find">
-				<h2 class="block__label" id="find">检索</h2>
-				<Search placeholder="在标题和正文里找，按 / 开始输入">检索</Search>
-			</section>
-			{
-				posts.length > latest.length && (
-					<section aria-labelledby="index">
-						<h2 class="sr-only" id="index">
-							目录
-						</h2>
-						{series.map((group) => (
-							<div class="block row">
-								<p class="block__label">
-									{group.name}
-									<span>{group.posts.length} 篇</span>
-								</p>
-								<PostRows posts={group.posts} />
-							</div>
-						))}
-					</section>
-				)
-			}
-			{
-				tags.length > 0 && (
-					<section class="block row" aria-labelledby="tags">
-						<h2 class="block__label" id="tags">
-							标签
-						</h2>
-						<TagCloud tags={tags} />
-					</section>
-				)
-			}
-			<section class="block row" id="projects" aria-labelledby="projects-title">
-				<h2 class="block__label" id="projects-title">项目</h2>
-				<Projects />
-			</section>
+			<div class="rail">
+				{
+					posts.length > latest.length && (
+						<section aria-labelledby="series">
+							<h2 class="rail__label" id="series">
+								系列
+								<a href="/archive/">全部 {posts.length} 篇 →</a>
+							</h2>
+							<SeriesList series={series.slice(0, SERIES)} />
+						</section>
+					)
+				}
+				{
+					tags.length > 0 && (
+						<section aria-labelledby="tags">
+							<h2 class="rail__label" id="tags">
+								标签
+								<a href="/tags/">全部 {tags.length} 个 →</a>
+							</h2>
+							<TagCloud tags={tags.slice(0, TAGS)} />
+						</section>
+					)
+				}
+				<section id="projects" aria-labelledby="projects-title">
+					<h2 class="rail__label" id="projects-title">项目</h2>
+					<Projects />
+				</section>
+			</div>
 		</main>
 		<Foot />
 	</body>

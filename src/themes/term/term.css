@@ -1,4 +1,4 @@
-/* 「终端」：等宽字加一种荧光绿，黑夜是黑底，白天是纸白底。首页左边是最新几篇和按系列的目录树，可以用 j / k 选行，右边是搜索、标签和项目；文章页把 Markdown 记号留在版面上。 */
+/* 「终端」：等宽字加一种荧光绿，黑夜是黑底，白天是纸白底。首页一屏放完：左边是最新几篇和系列，可以用 j / k 选行，右边是标签和项目，搜索在顶栏；文章页把 Markdown 记号留在版面上。 */
 
 :root {
 	--bg: light-dark(#f3f2ec, #0f0f0f);
@@ -130,7 +130,8 @@ a {
 	text-overflow: ellipsis;
 }
 
-.top nav {
+.top nav,
+.top__right {
 	display: flex;
 }
 
@@ -164,7 +165,7 @@ a {
 	color: var(--sel-fg);
 }
 
-/* ---------- 首页 ---------- */
+/* ---------- 首页：一屏放完，左边最新和系列，右边标签和项目 ---------- */
 
 .sr-only {
 	position: absolute;
@@ -178,26 +179,36 @@ a {
 .list,
 .rows,
 .tags,
-.projects,
-.search__results {
+.projects {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.list__head {
+.list__head,
+.side__head {
 	display: flex;
 	justify-content: space-between;
 	gap: 16px;
-	padding: 10px var(--gut);
-	border-bottom: 1px solid var(--line);
 	color: var(--accent);
 	font-size: 13px;
 	font-weight: 400;
 }
 
-.list__head span:last-child {
+.list__head {
+	padding: 10px var(--gut);
+	border-bottom: 1px solid var(--line);
+}
+
+.list__head > :last-child,
+.side__head > a {
 	color: var(--muted);
+	transition: color 120ms var(--ease);
+}
+
+.list__head > a:hover,
+.side__head > a:hover {
+	color: var(--accent);
 }
 
 .row {
@@ -206,8 +217,7 @@ a {
 	grid-template-columns: 40px 104px minmax(0, 1fr) 64px;
 	column-gap: clamp(16px, 2vw, 32px);
 	align-items: baseline;
-	min-height: 60px;
-	padding: 15px var(--gut);
+	padding: 13px var(--gut);
 	border-bottom: 1px solid var(--line);
 	color: var(--muted);
 	transition:
@@ -219,7 +229,7 @@ a {
 	content: '▸';
 	position: absolute;
 	left: calc(var(--gut) - 1.4em);
-	top: 15px;
+	top: 13px;
 	color: var(--accent);
 	opacity: 0;
 }
@@ -234,7 +244,8 @@ a {
 
 .row__main {
 	display: grid;
-	gap: 4px;
+	gap: 3px;
+	min-width: 0;
 }
 
 .row__title {
@@ -247,6 +258,27 @@ a {
 .row__desc {
 	color: var(--muted);
 	font-size: 14px;
+}
+
+/* 一行放不下的标题和摘要用省略号截掉，首页的高度才不会被长标题撑开 */
+.row__title,
+.row__desc {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.row--dir {
+	grid-template-columns: minmax(0, 1fr) 64px 104px;
+	padding-block: 10px;
+}
+
+.row--dir .row__title {
+	font-size: 16px;
+}
+
+.row--dir time {
+	text-align: right;
 }
 
 .row:hover,
@@ -268,150 +300,13 @@ a {
 	opacity: 1;
 }
 
-/* 目录：每个系列是一个文件夹，下面是树状的文章行 */
-
-.pane-tree {
-	border-top: 1px solid var(--line);
-	margin-top: 32px;
-}
-
-.tree__dir {
-	display: flex;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 18px var(--gut) 8px;
-	color: var(--ink);
-	font-weight: 700;
-}
-
-.tree__dir span:last-child {
-	color: var(--muted);
-	font-weight: 400;
-}
-
-.row--tree {
-	grid-template-columns: 40px minmax(0, 1fr) 104px;
-	min-height: 48px;
-	margin-left: calc(var(--gut) + 6px);
-	padding: 10px var(--gut) 10px 22px;
-	border-bottom: 0;
-	border-left: 1px solid var(--muted);
-}
-
-.row--tree::before {
-	content: '';
-	left: 0;
-	top: 22px;
-	width: 14px;
-	border-top: 1px solid var(--muted);
-	opacity: 1;
-}
-
-.row--tree time {
-	text-align: right;
-}
-
-.row--tree .row__title {
-	font-size: 16px;
-}
-
-.row--tree .row__desc {
-	font-size: 13px;
-}
-
-/* 右侧：搜索、标签、项目 */
-
 .side__block {
-	padding: 20px var(--gut) 24px;
+	padding: 10px var(--gut) 22px;
 	border-bottom: 1px solid var(--line);
 }
 
 .side__head {
-	margin-bottom: 10px;
-	color: var(--accent);
-	font-size: 13px;
-	font-weight: 400;
-}
-
-.search__field {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding-inline: 12px;
-	background: var(--surface);
-	border: 1px solid var(--line);
-}
-
-.search__label {
-	color: var(--accent);
-	font-weight: 700;
-}
-
-.search__input {
-	flex: 1;
-	min-width: 0;
-	min-height: 44px;
-	padding: 0;
-	background: none;
-	border: 0;
-	color: var(--ink);
-	font: inherit;
-	font-size: 16px;
-}
-
-.search__input::placeholder {
-	color: var(--muted);
-}
-
-.search__input::-webkit-search-cancel-button {
-	display: none;
-}
-
-.search__input:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 0;
-}
-
-.search__status {
-	min-height: 1.6em;
-	margin-top: 8px;
-	color: var(--muted);
-	font-size: 13px;
-}
-
-.search__hit {
-	display: grid;
-	gap: 2px;
-	padding: 10px 12px;
-	border-top: 1px solid var(--line);
-	color: var(--muted);
-	font-size: 13px;
-	transition:
-		background-color 120ms var(--ease),
-		color 120ms var(--ease);
-}
-
-.search__title {
-	color: var(--ink);
-	font-size: 16px;
-	font-weight: 700;
-}
-
-.search__hit:hover,
-.search__hit:focus-visible {
-	background: var(--sel-bg);
-	outline: 0;
-}
-
-.search__hit:hover *,
-.search__hit:focus-visible * {
-	color: var(--sel-fg);
-}
-
-mark {
-	background: none;
-	color: var(--accent);
-	font-weight: 700;
+	margin-bottom: 12px;
 }
 
 .tags {
@@ -456,8 +351,10 @@ mark {
 
 .projects a {
 	display: grid;
+	/* 这一列不能被里面不折行的文字撑宽 */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 2px;
-	padding-block: 8px;
+	padding-block: 7px;
 }
 
 .projects__name {
@@ -478,63 +375,109 @@ mark {
 }
 
 .projects__desc {
+	display: -webkit-box;
+	overflow: hidden;
 	color: var(--muted);
 	font-family: var(--font-sans), sans-serif;
 	font-size: 14px;
-	line-height: 1.6;
+	line-height: 1.55;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 }
 
 @media (min-width: 1000px) {
-	.home .pane-latest,
-	.home .pane-tree {
-		width: 56%;
+	.browser {
+		display: grid;
+		grid-template-columns: 58fr 42fr;
+		min-height: calc(100svh - var(--top) - var(--bar));
 	}
 
-	.home .pane-tree {
-		padding-bottom: 48px;
-	}
-
-	.side {
-		position: fixed;
-		inset: var(--top) 0 var(--bar) 56%;
-		overflow-y: auto;
-		background: var(--bg);
+	.pane--side {
 		border-left: 1px solid var(--line);
 	}
 }
 
-@media (max-width: 999px) {
-	/* 窄屏：最新 → 搜索 → 目录 → 标签 → 项目 */
-	.browser {
-		display: flex;
-		flex-direction: column;
-	}
+/* ---------- 顶栏里的搜索 ---------- */
 
-	.side {
-		display: contents;
-	}
-
-	.side__search {
-		order: 1;
-	}
-
-	.pane-tree {
-		order: 2;
-		margin-top: 0;
-		border-top: 0;
-	}
-
-	.side__tags {
-		order: 3;
-		border-top: 1px solid var(--line);
-	}
-
-	.side__projects {
-		order: 4;
-	}
+.search {
+	border-left: 1px solid var(--line);
 }
 
-/* 标签页、关于页 */
+.search__field {
+	gap: 8px;
+	width: clamp(150px, 16vw, 240px);
+	min-height: 48px;
+	padding-inline: 14px;
+	background: var(--bg);
+	cursor: text;
+}
+
+.search__label {
+	color: var(--accent);
+	font-weight: 700;
+}
+
+.search__input {
+	flex: 1;
+	min-height: 44px;
+	padding: 0;
+}
+
+.search__input::placeholder {
+	color: var(--muted);
+}
+
+.search__input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 0;
+}
+
+.search__panel {
+	background: var(--surface);
+	border: 1px solid var(--line);
+}
+
+.search__status {
+	padding: 8px 14px;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.search__hit {
+	padding: 10px 14px;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 13px;
+	transition:
+		background-color 120ms var(--ease),
+		color 120ms var(--ease);
+}
+
+.search__title {
+	color: var(--ink);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.search__hit:hover,
+.search__hit:focus-visible {
+	background: var(--sel-bg);
+	outline: 0;
+}
+
+.search__hit:hover *,
+.search__hit:focus-visible * {
+	color: var(--sel-fg);
+}
+
+mark {
+	background: none;
+	color: var(--accent);
+	font-weight: 700;
+}
+
+/* ---------- 目录页、标签页、关于页 ---------- */
 
 .page {
 	display: grid;
@@ -545,6 +488,29 @@ mark {
 .page .prose {
 	grid-column: auto;
 	max-width: 46em;
+}
+
+.group {
+	scroll-margin-top: calc(var(--top) + 16px);
+}
+
+.group__name {
+	display: flex;
+	justify-content: space-between;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--line);
+	color: var(--accent);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.group__name::before {
+	content: none;
+}
+
+.group__name span {
+	color: var(--muted);
+	font-weight: 400;
 }
 
 .rows li + li {
@@ -988,19 +954,31 @@ mark {
 		grid-row: 2;
 	}
 
-	.row--tree {
-		grid-template-columns: auto 1fr;
-	}
-
-	.row--tree .row__main {
-		grid-column: 1 / -1;
-		grid-row: 2;
-	}
-
 	.top nav a,
 	.theme-toggle {
 		min-width: 44px;
 		padding-inline: 9px;
+	}
+
+	.row__title,
+	.row__desc {
+		white-space: normal;
+	}
+
+	.projects__desc {
+		display: block;
+	}
+
+	.list__head > a,
+	.side__head > a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.list__head,
+	.side__head {
+		align-items: center;
 	}
 
 	.rows__item {
@@ -1040,13 +1018,6 @@ mark {
 
 	.mode > * {
 		padding-inline: 10px;
-	}
-}
-
-@media (max-width: 419px) {
-	/* 站名本身就回首页，最窄的屏幕上省掉「文章」这一项 */
-	.top nav a:first-child {
-		display: none;
 	}
 }
 

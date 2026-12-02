@@ -1,7 +1,6 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import Projects from '../../components/Projects.astro';
-import Search from '../../components/Search.astro';
 import TagCloud from '../../components/TagCloud.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import { groupBySeries, numDate, type Post, postUrl, readingStats, summary, tagCounts } from '../../lib/posts';
@@ -12,7 +11,10 @@ interface Props {
 	posts: Post[];
 }
 
-const LATEST = 4;
+// 首页要在一屏里放完，所以每一栏都有上限，多出来的去目录页和标签页看
+const LATEST = 3;
+const SERIES = 6;
+const TAGS = 12;
 
 const { posts } = Astro.props;
 const latest = posts.slice(0, LATEST);
@@ -28,85 +30,75 @@ const numberOf = (post: Post) => String(posts.length - posts.indexOf(post)).padS
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body class="home">
-		<Top path="~/blog" current="home" />
+		<Top path="~/blog" />
 		<main id="main" class="browser">
 			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
-			<section class="pane-latest" aria-labelledby="latest">
-				<h2 class="list__head" id="latest">
-					<span># 最新</span>
-					<span>{latest.length} / {posts.length}</span>
-				</h2>
-				{posts.length === 0 && <p class="empty">还没有文章。</p>}
-				<ol class="list">
-					{
-						latest.map((post) => (
-							<li>
-								<a class="row" href={postUrl(post)}>
-									<span class="row__no">{numberOf(post)}</span>
-									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
-									<span class="row__main">
-										<span class="row__title">{post.data.title}</span>
-										<span class="row__desc">{summary(post)}</span>
-									</span>
-									<span class="row__read">{readingStats(post).minutes} min</span>
-								</a>
-							</li>
-						))
-					}
-				</ol>
-			</section>
-			{/* 宽屏时这一块固定在右侧；窄屏时它的几段按顺序插进页面里 */}
-			<div class="side">
-				<section class="side__block side__search">
-					<Search placeholder="搜索标题和正文">/</Search>
+			<div class="pane">
+				<section aria-labelledby="latest">
+					<h2 class="list__head" id="latest">
+						<span># 最新</span>
+						<a href="/archive/">全部 {posts.length} 篇 →</a>
+					</h2>
+					{posts.length === 0 && <p class="empty">还没有文章。</p>}
+					<ol class="list">
+						{
+							latest.map((post) => (
+								<li>
+									<a class="row" href={postUrl(post)}>
+										<span class="row__no">{numberOf(post)}</span>
+										<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
+										<span class="row__main">
+											<span class="row__title">{post.data.title}</span>
+											<span class="row__desc">{summary(post)}</span>
+										</span>
+										<span class="row__read">{readingStats(post).minutes} min</span>
+									</a>
+								</li>
+							))
+						}
+					</ol>
 				</section>
 				{
-					tags.length > 0 && (
-						<section class="side__block side__tags" aria-labelledby="tags">
-							<h2 class="side__head" id="tags">
-								# 标签
+					posts.length > latest.length && (
+						<section aria-labelledby="series">
+							<h2 class="list__head" id="series">
+								<span># 系列</span>
+								<span>{series.length} 个</span>
 							</h2>
-							<TagCloud tags={tags} />
+							<ol class="list">
+								{series.slice(0, SERIES).map((group) => (
+									<li>
+										<a class="row row--dir" href={`/archive/#${group.id}`}>
+											<span class="row__title">{group.name}/</span>
+											<span>{group.posts.length} 篇</span>
+											<time datetime={group.posts.at(-1)!.data.pubDate.toISOString()}>
+												{numDate(group.posts.at(-1)!.data.pubDate)}
+											</time>
+										</a>
+									</li>
+								))}
+							</ol>
 						</section>
 					)
 				}
-				<section class="side__block side__projects" id="projects" aria-labelledby="projects-title">
-					<h2 class="side__head" id="projects-title"># 项目</h2>
+			</div>
+			<div class="pane pane--side">
+				{
+					tags.length > 0 && (
+						<section class="side__block" aria-labelledby="tags">
+							<h2 class="side__head" id="tags">
+								<span># 标签</span>
+								<a href="/tags/">全部 {tags.length} 个 →</a>
+							</h2>
+							<TagCloud tags={tags.slice(0, TAGS)} />
+						</section>
+					)
+				}
+				<section class="side__block" id="projects" aria-labelledby="projects-title">
+					<h2 class="side__head" id="projects-title"><span># 项目</span></h2>
 					<Projects />
 				</section>
 			</div>
-			{
-				posts.length > latest.length && (
-					<section class="pane-tree" aria-labelledby="index">
-						<h2 class="list__head" id="index">
-							<span># 目录 · 按系列</span>
-							<span>{series.length} 个系列</span>
-						</h2>
-						{series.map((group) => (
-							<div class="tree">
-								<p class="tree__dir">
-									<span>{group.name}/</span>
-									<span>{group.posts.length} 篇</span>
-								</p>
-								<ol class="list">
-									{group.posts.map((post) => (
-										<li>
-											<a class="row row--tree" href={postUrl(post)}>
-												<span class="row__no">{numberOf(post)}</span>
-												<span class="row__main">
-													<span class="row__title">{post.data.title}</span>
-													<span class="row__desc">{summary(post)}</span>
-												</span>
-												<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
-											</a>
-										</li>
-									))}
-								</ol>
-							</div>
-						))}
-					</section>
-				)
-			}
 		</main>
 		<footer class="mode">
 			<span class="mode__mode">NORMAL</span>
@@ -120,7 +112,7 @@ const numberOf = (post: Post) => String(posts.length - posts.indexOf(post)).padS
 			<span>&copy; {new Date().getFullYear()} fang-tech</span>
 		</footer>
 		<script>
-			// j / k 在文章行之间移动焦点，Enter 由链接自己处理；在搜索框里打字时不抢键
+			// j / k 在各行之间移动焦点，Enter 由链接自己处理；在搜索框里打字时不抢键
 			const rows = [...document.querySelectorAll<HTMLAnchorElement>('.row')];
 			document.addEventListener('keydown', (event) => {
 				if (event.metaKey || event.ctrlKey || event.altKey) return;
