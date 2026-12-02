@@ -1,0 +1,84 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Top from './Top.astro';
+import './term.css';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+const width = Math.max(2, String(posts.length).length);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Top path="~/blog" home />
+		<main id="main">
+			<section class="hero">
+				<h1><span>{SITE_TITLE}</span></h1>
+				<p>
+					技术博客 · <b>{posts.length}</b> 篇{posts[0] && (
+						<>
+							{' '}
+							· 最近更新 <b>{numDate(posts[0].data.pubDate)}</b>
+						</>
+					)}
+				</p>
+			</section>
+			<div class="list__head" aria-hidden="true">
+				<span>#</span>
+				<span>日期</span>
+				<span>标题</span>
+				<span>标签</span>
+				<span>阅读</span>
+			</div>
+			{posts.length === 0 && <p class="empty">还没有文章。</p>}
+			<ol class="list" reversed>
+				{
+					posts.map((post, i) => (
+						<li>
+							<a class="row" href={postUrl(post)}>
+								<span class="row__no">{String(posts.length - i).padStart(width, '0')}</span>
+								<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
+								<span class="row__main">
+									<span class="row__title">{post.data.title}</span>
+									{post.data.description && <span class="row__desc">{post.data.description}</span>}
+								</span>
+								<span class="row__tags">{post.data.tags.join(' ')}</span>
+								<span class="row__read">{readingStats(post).minutes} min</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</main>
+		<footer class="mode">
+			<span class="mode__mode">NORMAL</span>
+			<span>{posts.length} 篇</span>
+			<span class="mode__fill mode__keys">
+				<kbd>j</kbd>/<kbd>k</kbd> 选择　<kbd>Enter</kbd> 打开
+			</span>
+			<span class="mode__fill" aria-hidden="true"></span>
+			<span>&copy; {new Date().getFullYear()} fang-tech</span>
+		</footer>
+		<script>
+			// j / k 在文章行之间移动焦点，Enter 由链接自己处理
+			const rows = [...document.querySelectorAll<HTMLAnchorElement>('.row')];
+			document.addEventListener('keydown', (event) => {
+				if (event.metaKey || event.ctrlKey || event.altKey) return;
+				const step = event.key === 'j' ? 1 : event.key === 'k' ? -1 : 0;
+				if (step === 0 || rows.length === 0) return;
+				const current = rows.indexOf(document.activeElement as HTMLAnchorElement);
+				const next = current === -1 ? (step === 1 ? 0 : rows.length - 1) : current + step;
+				rows[Math.min(Math.max(next, 0), rows.length - 1)].focus();
+			});
+		</script>
+	</body>
+</html>

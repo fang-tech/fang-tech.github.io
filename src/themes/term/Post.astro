@@ -1,0 +1,121 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseHead from '../../components/BaseHead.astro';
+import { numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Top from './Top.astro';
+import './term.css';
+
+interface Props {
+	post: Post;
+	headings: MarkdownHeading[];
+	newer?: Post;
+	older?: Post;
+	number: number;
+}
+
+const { post, headings, newer, older } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const stats = readingStats(post);
+const outline = headings.filter((h) => h.depth === 2);
+const file = `${post.id.split('/').pop()}.md`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+	<body>
+		<Top path={`~/blog/${file}`} />
+		<main id="main">
+			<article>
+				<dl class="matter">
+					<dt>title:</dt>
+					<dd><h1>{title}</h1></dd>
+					{
+						description && (
+							<>
+								<dt>desc:</dt>
+								<dd>{description}</dd>
+							</>
+						)
+					}
+					<dt>date:</dt>
+					<dd>
+						<time datetime={pubDate.toISOString()}>{numDate(pubDate)}</time>
+						{updatedDate && ` (updated ${numDate(updatedDate)})`}
+					</dd>
+					{
+						tags.length > 0 && (
+							<>
+								<dt>tags:</dt>
+								<dd>[{tags.join(', ')}]</dd>
+							</>
+						)
+					}
+					<dt>read:</dt>
+					<dd>{stats.minutes} min · {stats.count} 字</dd>
+				</dl>
+				<div class="sheet">
+					{
+						outline.length >= 2 ? (
+							<nav class="outline" aria-labelledby="outline">
+								<h2 id="outline">outline</h2>
+								<ol>
+									{outline.map((h) => (
+										<li>
+											<a href={`#${h.slug}`}>{h.text}</a>
+										</li>
+									))}
+								</ol>
+							</nav>
+						) : (
+							<span />
+						)
+					}
+					<div class="prose">
+						<slot />
+					</div>
+				</div>
+			</article>
+			{
+				(newer || older) && (
+					<nav class="pager" aria-label="相邻文章">
+						{older ? (
+							<a href={postUrl(older)}>
+								← prev
+								<b>{older.data.title}</b>
+							</a>
+						) : (
+							<span />
+						)}
+						{newer ? (
+							<a href={postUrl(newer)}>
+								next →
+								<b>{newer.data.title}</b>
+							</a>
+						) : (
+							<span />
+						)}
+					</nav>
+				)
+			}
+		</main>
+		<footer class="mode">
+			<span class="mode__mode">READ</span>
+			<span class="mode__fill">{file}</span>
+			<span class="mode__keys">{stats.count} 字</span>
+			<span id="progress">0%</span>
+		</footer>
+		<script>
+			// 状态行右端显示读到全文的百分之几
+			const progress = document.getElementById('progress')!;
+			const update = () => {
+				const max = document.documentElement.scrollHeight - window.innerHeight;
+				progress.textContent = `${max > 0 ? Math.round((window.scrollY / max) * 100) : 100}%`;
+			};
+			document.addEventListener('scroll', update, { passive: true });
+			update();
+		</script>
+	</body>
+</html>

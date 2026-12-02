@@ -1,0 +1,23 @@
+---
+import { SITE_TITLE } from '../../consts';
+
+interface Props {
+	path: string;
+	home?: boolean;
+}
+
+const { path, home = false } = Astro.props;
+---
+
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="top">
+	<p class="top__path">
+		<a href="/">{SITE_TITLE}</a>
+		<span>:{path}</span>
+	</p>
+	<nav aria-label="站点">
+		<a href="/" aria-current={home ? 'page' : undefined}>文章</a>
+		<a href="/rss.xml">RSS</a>
+		<a href="https://github.com/fang-tech">GitHub</a>
+	</nav>
+</header>

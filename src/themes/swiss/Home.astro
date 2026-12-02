@@ -1,0 +1,73 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Foot from './Foot.astro';
+import Nav from './Nav.astro';
+import './swiss.css';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+const latest = posts[0];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<div class="poster field">
+			<Nav home />
+			<div class="poster__mid grid">
+				<p class="poster__zh">技术<br />博客</p>
+				<p class="poster__facts">
+					<span>文章 {posts.length} 篇</span>
+					{latest && <span>最近更新 {numDate(latest.data.pubDate, '.')}</span>}
+					<span>fang-tech.github.io</span>
+				</p>
+				{
+					latest && (
+						<a class="poster__latest" href={postUrl(latest)}>
+							最新 <span class="arrow">→</span>
+							<b>{latest.data.title}</b>
+						</a>
+					)
+				}
+			</div>
+			<h1 class="poster__name"><span>{SITE_TITLE}</span></h1>
+		</div>
+		<main id="main">
+			<div class="index__head grid">
+				<h2>文章</h2>
+				<span>{pad(posts.length)}</span>
+			</div>
+			{posts.length === 0 && <p class="empty">还没有文章。</p>}
+			<ol class="index" reversed>
+				{
+					posts.map((post, i) => (
+						<li>
+							<a class="entry grid" href={postUrl(post)}>
+								<span class="entry__no">{pad(posts.length - i)}</span>
+								<span class="entry__main">
+									<h3 class="entry__title">{post.data.title}</h3>
+									{post.data.description && <p class="entry__desc">{post.data.description}</p>}
+								</span>
+								<span class="entry__meta">
+									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate, '.')}</time>
+									{post.data.tags.length > 0 && <span>{post.data.tags.join(' / ')}</span>}
+									<span>{readingStats(post).minutes} 分钟</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</main>
+		<Foot />
+	</body>
+</html>

@@ -1,0 +1,30 @@
+---
+import { SITE_TITLE } from '../../consts';
+
+interface Props {
+	slim?: boolean;
+	left: string;
+	right: string;
+}
+
+const { slim = false, left, right } = Astro.props;
+const Name = slim ? 'a' : 'h1';
+---
+
+<a class="skip-link" href="#main">跳到正文</a>
+<header class:list={['mast', 'wrap', { 'mast--slim': slim }]}>
+	<div class="mast__top">
+		<span>技术博客</span>
+		<nav class="mast__nav" aria-label="站点">
+			<a href="/" aria-current={slim ? undefined : 'page'}>文章</a>
+			<a href="/rss.xml">RSS</a>
+			<a href="https://github.com/fang-tech">GitHub</a>
+		</nav>
+		<span>fang-tech.github.io</span>
+	</div>
+	<Name class="mast__name" href={slim ? '/' : undefined}><span>{SITE_TITLE}</span></Name>
+	<div class="mast__rule">
+		<span>{left}</span>
+		<span>{right}</span>
+	</div>
+</header>

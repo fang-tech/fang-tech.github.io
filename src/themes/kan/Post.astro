@@ -1,0 +1,94 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseHead from '../../components/BaseHead.astro';
+import { type Post, postUrl, readingStats, zhDate } from '../../lib/posts';
+import Foot from './Foot.astro';
+import Masthead from './Masthead.astro';
+import './kan.css';
+
+interface Props {
+	post: Post;
+	headings: MarkdownHeading[];
+	newer?: Post;
+	older?: Post;
+	number: number;
+}
+
+const { post, headings, newer, older, number } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const stats = readingStats(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+	<body>
+		<Masthead slim left={`№ ${number}`} right={zhDate(pubDate)} />
+		<main id="main">
+			<article>
+				<header class="head wrap">
+					{tags.length > 0 && <p class="kicker">{tags.join(' / ')}</p>}
+					<h1>{title}</h1>
+					{description && <p class="standfirst">{description}</p>}
+					<div class="byline">
+						<span>
+							<time datetime={pubDate.toISOString()}>{zhDate(pubDate)}</time>
+						</span>
+						{updatedDate && <span>更新于 {zhDate(updatedDate)}</span>}
+						<span>{stats.count.toLocaleString('en-US')} 字</span>
+						<span>约 {stats.minutes} 分钟</span>
+					</div>
+				</header>
+				<div class:list={['sheet', 'wrap', { 'sheet--plain': toc.length < 2 }]}>
+					{
+						toc.length >= 2 && (
+							<nav class="toc" aria-labelledby="toc">
+								<h2 class="label" id="toc">
+									目录
+								</h2>
+								<ol>
+									{toc.map((h) => (
+										<li class={`d${h.depth}`}>
+											<a href={`#${h.slug}`}>{h.text}</a>
+										</li>
+									))}
+								</ol>
+							</nav>
+						)
+					}
+					<div class="prose">
+						<slot />
+					</div>
+				</div>
+			</article>
+			{
+				(newer || older) && (
+					<nav class="pager wrap" aria-label="相邻文章">
+						{older ? (
+							<a href={postUrl(older)}>
+								<p class="kicker">上一篇</p>
+								<p class="pager__title">
+									<span class="draw">{older.data.title}</span>
+								</p>
+							</a>
+						) : (
+							<span />
+						)}
+						{newer && (
+							<a href={postUrl(newer)}>
+								<p class="kicker">下一篇</p>
+								<p class="pager__title">
+									<span class="draw">{newer.data.title}</span>
+								</p>
+							</a>
+						)}
+					</nav>
+				)
+			}
+		</main>
+		<Foot />
+	</body>
+</html>
