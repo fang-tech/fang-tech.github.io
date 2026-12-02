@@ -1,0 +1,90 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { excerpt, numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Bar from './Bar.astro';
+import { fieldPicker } from './field';
+import Foot from './Foot.astro';
+import './ge.css';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+const [lead, ...rest] = posts;
+const fieldOf = fieldPicker(posts);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Bar home />
+		<main id="main" class="wrap">
+			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
+			{!lead && <p class="empty">还没有文章。</p>}
+			<ol class="board" reversed>
+				{
+					lead && (
+						<li>
+							<a class="tile tile--lead field" href={postUrl(lead)} style={`--c: ${fieldOf(lead)}`}>
+								<p class="tile__top">
+									<span class="chips">
+										<span class="chip">最新</span>
+										{lead.data.tags.map((tag) => (
+											<span class="chip">{tag}</span>
+										))}
+									</span>
+									<time datetime={lead.data.pubDate.toISOString()}>{numDate(lead.data.pubDate, '.')}</time>
+								</p>
+								<h2 class="tile__title">{lead.data.title}</h2>
+								<div class="tile__side">
+									{lead.data.description && <p class="tile__lede">{lead.data.description}</p>}
+									<div class="tile__text">
+										{excerpt(lead, 260).map((text) => (
+											<p>{text}</p>
+										))}
+									</div>
+									<p class="tile__foot">
+										<span>{readingStats(lead).minutes} 分钟</span>
+										<span class="go">
+											读全文<span>→</span>
+										</span>
+									</p>
+								</div>
+							</a>
+						</li>
+					)
+				}
+				{
+					rest.map((post) => (
+						<li>
+							<a class="tile field" href={postUrl(post)} style={`--c: ${fieldOf(post)}`}>
+								<p class="tile__top">
+									<span class="chips">
+										{post.data.tags.map((tag) => (
+											<span class="chip">{tag}</span>
+										))}
+									</span>
+									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate, '.')}</time>
+								</p>
+								<h2 class="tile__title">{post.data.title}</h2>
+								<p class="tile__text">{post.data.description || excerpt(post, 90).join(' ')}</p>
+								<p class="tile__foot">
+									<span>{readingStats(post).minutes} 分钟</span>
+									<span class="go">
+										读<span>→</span>
+									</span>
+								</p>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</main>
+		<Foot />
+	</body>
+</html>

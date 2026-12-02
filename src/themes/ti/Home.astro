@@ -1,0 +1,49 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { excerpt, numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Bar from './Bar.astro';
+import Foot from './Foot.astro';
+import './ti.css';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Bar home />
+		<main id="main" class="wrap">
+			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
+			{posts.length === 0 && <p class="empty">还没有文章。</p>}
+			<ol class="wall" reversed>
+				{
+					posts.map((post) => (
+						<li>
+							<a class="hl grid" href={postUrl(post)}>
+								<p class="hl__meta">
+									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate, '.')}</time>
+									{post.data.tags.length > 0 && <span>{post.data.tags.join(' / ')}</span>}
+									<span>{readingStats(post).minutes} 分钟</span>
+								</p>
+								<div class="hl__main">
+									<h2 class="hl__title">{post.data.title}</h2>
+									<p class="hl__desc">{post.data.description || excerpt(post, 120)[0]}</p>
+								</div>
+								<span class="hl__go" aria-hidden="true">→</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</main>
+		<Foot />
+	</body>
+</html>

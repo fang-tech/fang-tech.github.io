@@ -4,6 +4,7 @@ import { Font } from 'astro:assets';
 import { fonts } from '@theme/fonts.mjs';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
+import '../styles/scheme.css';
 
 interface Props {
 	title: string;
@@ -31,6 +32,14 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta name="generator" content={Astro.generator} />
 
 {fonts.map((font) => <Font cssVariable={font.cssVariable} />)}
+
+<!-- 在首次绘制前套用记住的白天 / 黑夜选择，避免闪一下 -->
+<script is:inline>
+	{
+		const stored = localStorage.getItem('theme');
+		if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
+	}
+</script>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

@@ -20,6 +20,32 @@ export function readingStats(post: Post) {
 	return { count, minutes: Math.max(1, Math.round(count / 400)) };
 }
 
+/** 正文开头的几段纯文字，给首页当摘要；跳过标题、代码块、表格、图片和分隔线，总长不超过 limit 个字符 */
+export function excerpt(post: Post, limit = 240) {
+	const blocks = (post.body ?? '').replace(/```[\s\S]*?```/g, '').split(/\n\s*\n/);
+	const paragraphs: string[] = [];
+	let used = 0;
+	for (const block of blocks) {
+		const raw = block.trim();
+		if (!raw || /^(#{1,6}\s|\||---|\*\*\*|!\[|<)/.test(raw)) continue;
+		const text = raw
+			.replace(/^\s*(>|[-*+]|\d+\.)\s+/gm, '')
+			.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+			.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+			.replace(/[*`]/g, '')
+			.replace(/\s*\n\s*/g, ' ')
+			.trim();
+		if (!text) continue;
+		if (used + text.length > limit) {
+			if (limit - used > 20) paragraphs.push(`${text.slice(0, limit - used)}…`);
+			break;
+		}
+		paragraphs.push(text);
+		used += text.length;
+	}
+	return paragraphs;
+}
+
 // frontmatter 里的 pubDate: 2026-12-01 按 UTC 零点解析，所以日期一律按 UTC 取，不受构建机时区影响
 function parts(date: Date) {
 	return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };

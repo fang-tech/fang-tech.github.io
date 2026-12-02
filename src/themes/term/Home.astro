@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-import { numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import { excerpt, numDate, type Post, postUrl, readingStats } from '../../lib/posts';
 import Top from './Top.astro';
 import './term.css';
 
@@ -18,44 +18,49 @@ const width = Math.max(2, String(posts.length).length);
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
+	<body class="home">
 		<Top path="~/blog" home />
 		<main id="main">
-			<section class="hero">
-				<h1><span>{SITE_TITLE}</span></h1>
-				<p>
-					技术博客 · <b>{posts.length}</b> 篇{posts[0] && (
-						<>
-							{' '}
-							· 最近更新 <b>{numDate(posts[0].data.pubDate)}</b>
-						</>
-					)}
-				</p>
-			</section>
 			<div class="list__head" aria-hidden="true">
 				<span>#</span>
 				<span>日期</span>
 				<span>标题</span>
-				<span>标签</span>
 				<span>阅读</span>
 			</div>
 			{posts.length === 0 && <p class="empty">还没有文章。</p>}
 			<ol class="list" reversed>
 				{
-					posts.map((post, i) => (
-						<li>
-							<a class="row" href={postUrl(post)}>
-								<span class="row__no">{String(posts.length - i).padStart(width, '0')}</span>
-								<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
-								<span class="row__main">
-									<span class="row__title">{post.data.title}</span>
-									{post.data.description && <span class="row__desc">{post.data.description}</span>}
-								</span>
-								<span class="row__tags">{post.data.tags.join(' ')}</span>
-								<span class="row__read">{readingStats(post).minutes} min</span>
-							</a>
-						</li>
-					))
+					posts.map((post, i) => {
+						const stats = readingStats(post);
+						return (
+							<li>
+								<a class="row" href={postUrl(post)}>
+									<span class="row__no">{String(posts.length - i).padStart(width, '0')}</span>
+									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
+									<span class="row__main">
+										<span class="row__title">{post.data.title}</span>
+										{post.data.description && <span class="row__desc">{post.data.description}</span>}
+									</span>
+									<span class="row__read">{stats.minutes} min</span>
+								</a>
+								{/* 预览只是把正文开头再摆一遍，读屏直接进文章即可 */}
+								<div class="preview" aria-hidden="true">
+									<p class="preview__path">~/blog/{post.id.split('/').pop()}.md</p>
+									<p class="preview__title">{post.data.title}</p>
+									<p class="preview__meta">
+										{numDate(post.data.pubDate)}
+										{post.data.tags.length > 0 && ` · [${post.data.tags.join(', ')}]`} · {stats.count} 字
+									</p>
+									<div class="preview__text">
+										{post.data.description && <p class="preview__lead">{post.data.description}</p>}
+										{excerpt(post, 520).map((text) => (
+											<p>{text}</p>
+										))}
+									</div>
+								</div>
+							</li>
+						);
+					})
 				}
 			</ol>
 		</main>

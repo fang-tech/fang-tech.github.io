@@ -1,0 +1,85 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseHead from '../../components/BaseHead.astro';
+import { numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import Bar from './Bar.astro';
+import Foot from './Foot.astro';
+import './ti.css';
+
+interface Props {
+	post: Post;
+	headings: MarkdownHeading[];
+	newer?: Post;
+	older?: Post;
+	number: number;
+}
+
+const { post, headings, newer, older } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const stats = readingStats(post);
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+	<body>
+		<Bar />
+		<main id="main">
+			<article class="wrap">
+				<header class="head">
+					<p class="head__meta">
+						<time datetime={pubDate.toISOString()}>{numDate(pubDate, '.')}</time>
+						{updatedDate && <span>更新 {numDate(updatedDate, '.')}</span>}
+						{tags.length > 0 && <span>{tags.join(' / ')}</span>}
+						<span>{stats.minutes} 分钟 · {stats.count} 字</span>
+					</p>
+					<h1>{title}</h1>
+					{description && <p class="head__desc">{description}</p>}
+				</header>
+				<div class:list={['sheet', 'grid', { 'sheet--plain': toc.length < 2 }]}>
+					{
+						toc.length >= 2 && (
+							<nav class="toc" aria-labelledby="toc">
+								<h2 id="toc">目录</h2>
+								<ol>
+									{toc.map((h) => (
+										<li>
+											<a href={`#${h.slug}`}>{h.text}</a>
+										</li>
+									))}
+								</ol>
+							</nav>
+						)
+					}
+					<div class="prose">
+						<slot />
+					</div>
+				</div>
+			</article>
+			{
+				(newer || older) && (
+					<div class="wrap">
+						<nav class="pager" aria-label="相邻文章">
+							{newer && (
+								<a href={postUrl(newer)}>
+									<span>下一篇</span>
+									<b>{newer.data.title}</b>
+								</a>
+							)}
+							{older && (
+								<a href={postUrl(older)}>
+									<span>上一篇</span>
+									<b>{older.data.title}</b>
+								</a>
+							)}
+						</nav>
+					</div>
+				)
+			}
+		</main>
+		<Foot />
+	</body>
+</html>

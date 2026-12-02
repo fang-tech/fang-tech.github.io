@@ -1,25 +1,25 @@
-/* 「刊」：三文鱼色新闻纸上的大报版式。衬线、通栏报头、分栏和细线。 */
+/* 「刊」：新闻纸上的大报版式。报头只是一行小字，最大的字留给头条；白天是三文鱼色纸，黑夜是深褐底。 */
 
 :root {
-	--paper: #fde9d6;
-	--ink: #1b1512;
-	--accent: #9a1b3c;
+	--paper: light-dark(#fde9d6, #18120f);
+	--ink: light-dark(#1b1512, #f4dcc8);
+	--accent: light-dark(#9a1b3c, #ff8f7d);
 	--muted: color-mix(in srgb, var(--ink) 66%, var(--paper));
 	--hair: color-mix(in srgb, var(--ink) 24%, var(--paper));
-	--tint: color-mix(in srgb, var(--ink) 6%, var(--paper));
+	--tint: color-mix(in srgb, var(--ink) 7%, var(--paper));
 	--gut: clamp(20px, 5vw, 80px);
 	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 
 	--astro-code-foreground: var(--ink);
 	--astro-code-background: var(--tint);
-	--astro-code-token-constant: #7a4a00;
-	--astro-code-token-string: #2f5d2a;
+	--astro-code-token-constant: light-dark(#7a4a00, #f0c27a);
+	--astro-code-token-string: light-dark(#2f5d2a, #b5d99c);
 	--astro-code-token-comment: var(--muted);
 	--astro-code-token-keyword: var(--accent);
 	--astro-code-token-parameter: var(--ink);
-	--astro-code-token-function: #1f4e79;
-	--astro-code-token-string-expression: #2f5d2a;
+	--astro-code-token-function: light-dark(#1f4e79, #9ccbf0);
+	--astro-code-token-string-expression: light-dark(#2f5d2a, #b5d99c);
 	--astro-code-token-punctuation: var(--muted);
 	--astro-code-token-link: var(--accent);
 }
@@ -100,58 +100,58 @@ a:focus-visible .draw {
 
 /* ---------- 报头 ---------- */
 
-.mast__top {
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
+.mast__bar {
+	display: flex;
+	justify-content: space-between;
 	align-items: center;
 	gap: 16px;
-	min-height: 48px;
-	border-bottom: 1px solid var(--ink);
-	font-size: 14px;
+	min-height: 60px;
 }
 
-.mast__top > :last-child {
-	text-align: right;
+.mast__name {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-family: var(--font-display), var(--font-serif);
+	font-size: 30px;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	text-decoration: none;
 }
 
 .mast__nav {
 	display: flex;
-	gap: 28px;
+	align-items: center;
+	gap: 20px;
+	font-size: 15px;
 }
 
-.mast__nav a {
+.mast__nav a,
+.theme-toggle {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	min-width: 44px;
 	min-height: 44px;
-	text-decoration: none;
 	font-weight: 700;
+	text-decoration: none;
 }
 
 .mast__nav a[aria-current='page'] {
 	color: var(--accent);
 }
 
-.mast__name {
-	display: block;
-	overflow: hidden;
-	margin: 0;
-	padding: 0.04em 0 0.2em;
-	color: var(--ink);
-	font-family: var(--font-display), var(--font-serif);
-	font-size: clamp(72px, 21.5vw, 330px);
-	font-weight: 400;
-	line-height: 0.9;
-	letter-spacing: -0.035em;
-	text-align: center;
-	text-decoration: none;
-	white-space: nowrap;
+.theme-toggle {
+	padding: 0;
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	transition: color 150ms var(--ease);
 }
 
-.mast__name span {
-	display: block;
-	animation: rise 900ms var(--ease-enter) both;
+.theme-toggle:hover {
+	color: var(--accent);
 }
 
 .mast__rule {
@@ -162,36 +162,6 @@ a:focus-visible .draw {
 	border-top: 4px solid var(--ink);
 	border-bottom: 1px solid var(--ink);
 	font-size: 14px;
-	transform-origin: left;
-	animation: rule 800ms 200ms var(--ease-enter) both;
-}
-
-.mast--slim .mast__name {
-	padding: 0.18em 0 0.2em;
-	font-size: clamp(44px, 6vw, 80px);
-}
-
-.mast--slim .mast__name span {
-	animation: none;
-}
-
-.mast--slim .mast__rule {
-	animation: none;
-}
-
-@keyframes rise {
-	from {
-		transform: translateY(100%);
-	}
-}
-
-@keyframes rule {
-	from {
-		clip-path: inset(0 100% 0 0);
-	}
-	to {
-		clip-path: inset(0);
-	}
 }
 
 @keyframes settle {
@@ -204,19 +174,23 @@ a:focus-visible .draw {
 /* ---------- 头版 ---------- */
 
 .front {
+	padding-block: 44px 64px;
+	animation: settle 700ms var(--ease-enter) both;
+}
+
+.front__body {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
 	column-gap: 32px;
-	padding-block: 40px 64px;
-	animation: settle 700ms 350ms var(--ease-enter) both;
+	margin-top: 36px;
 }
 
-.lead {
+.lead__text {
 	grid-column: 1 / span 8;
 }
 
-.front--solo .lead {
-	grid-column: 1 / -1;
+.front--solo .lead__text {
+	grid-column: 1 / span 10;
 }
 
 .kicker {
@@ -225,17 +199,17 @@ a:focus-visible .draw {
 	font-weight: 700;
 }
 
-.lead a {
+.lead__link {
 	display: block;
 	text-decoration: none;
 }
 
 .lead__title {
-	margin-top: 12px;
-	font-size: clamp(38px, 6.2vw, 96px);
+	margin-top: 14px;
+	font-size: clamp(40px, 7.4vw, 116px);
 	font-weight: 900;
-	line-height: 1.12;
-	letter-spacing: -0.02em;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
 	text-wrap: balance;
 }
 
@@ -243,22 +217,72 @@ a:focus-visible .draw {
 	background-size: 0 4px;
 }
 
-.lead a:hover .lead__title .draw,
-.lead a:focus-visible .lead__title .draw {
+.lead__link:hover .lead__title .draw,
+.lead__link:focus-visible .lead__title .draw {
 	background-size: 100% 4px;
 }
 
 .standfirst {
 	max-width: 30em;
-	margin-top: 24px;
-	font-size: clamp(19px, 1.6vw, 24px);
-	line-height: 1.65;
+	font-size: clamp(20px, 1.7vw, 25px);
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+/* 头条正文开头，按报纸的样子分两栏 */
+.lead__excerpt {
+	margin-top: 20px;
+	font-size: 18px;
+	line-height: 1.85;
+}
+
+.lead__excerpt--cols {
+	columns: 2;
+	column-gap: 32px;
+	column-rule: 1px solid var(--hair);
+}
+
+.lead__excerpt p + p {
+	text-indent: 2em;
+}
+
+.lead__excerpt--cols p:first-child::first-letter {
+	float: left;
+	margin: 0.1em 0.12em 0 0;
+	font-size: 3.2em;
+	font-weight: 900;
+	line-height: 0.9;
+}
+
+.more {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin-top: 12px;
+	color: var(--accent);
+	font-size: 15px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.more span {
+	display: inline-block;
+	margin-left: 0.3em;
+	transition: transform 150ms var(--ease);
+}
+
+.more:hover span {
+	transform: translateX(3px);
 }
 
 .meta {
 	margin-top: 20px;
 	color: var(--muted);
 	font-size: 14px;
+}
+
+.lead .meta {
+	margin-top: 16px;
 }
 
 .side {
@@ -479,6 +503,10 @@ a:focus-visible .draw {
 	line-height: 1.14;
 	letter-spacing: -0.02em;
 	text-wrap: balance;
+}
+
+.head .standfirst {
+	margin-top: 24px;
 }
 
 .byline {
@@ -728,7 +756,7 @@ a:focus-visible .draw {
 /* ---------- 窄屏 ---------- */
 
 @media (max-width: 1023px) {
-	.front {
+	.front__body {
 		display: block;
 	}
 
@@ -767,16 +795,12 @@ a:focus-visible .draw {
 }
 
 @media (max-width: 719px) {
-	.mast__top {
-		grid-template-columns: 1fr auto;
-	}
-
-	.mast__top > :first-child {
-		display: none;
-	}
-
 	.mast__nav {
-		gap: 8px;
+		gap: 4px;
+	}
+
+	.lead__excerpt--cols {
+		columns: 1;
 	}
 
 	.cols {
