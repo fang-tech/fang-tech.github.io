@@ -5,8 +5,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
-// 候选设计放在 src/themes/<id>/，构建时用 BLOG_THEME 选一套：kan | juan | term | swiss
-const theme = process.env.BLOG_THEME ?? 'kan';
+// 候选设计放在 src/themes/<id>/，构建时用 BLOG_THEME 选一套：term | ti | zha
+const theme = process.env.BLOG_THEME ?? 'zha';
 const { fonts } = await import(`./src/themes/${theme}/fonts.mjs`);
 
 // https://astro.build/config
