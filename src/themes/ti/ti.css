@@ -1,4 +1,4 @@
-/* 「题」：整页只有文章标题。标题用特大的黑体一行行排下去，站名缩在角上；白天纸白配钴蓝，黑夜纯黑配明黄。 */
+/* 「题」：最新几篇的标题用特大的黑体一行行排下去，下面是搜索和按系列的目录，站名缩在角上；白天纸白配钴蓝，黑夜纯黑配明黄。 */
 
 :root {
 	--bg: light-dark(#f4f3ee, #0c0c0c);
@@ -162,8 +162,12 @@ a {
 
 .wall {
 	margin: 0;
-	padding: 0 0 clamp(48px, 7vw, 104px);
+	padding: 0;
 	list-style: none;
+}
+
+main > :last-child {
+	margin-bottom: clamp(40px, 6vw, 88px);
 }
 
 .hl {
@@ -249,6 +253,205 @@ a {
 		opacity: 0;
 		transform: translateY(16px);
 	}
+}
+
+/* ---------- 首页下半：搜索、按系列的目录、标签、项目。左栏写这一段是什么，右边放内容 ---------- */
+
+.band {
+	align-items: start;
+	padding-block: clamp(18px, 2.2vw, 30px) clamp(22px, 2.8vw, 40px);
+	border-top: 2px solid var(--ink);
+}
+
+.band__label {
+	grid-column: 1 / span 2;
+	display: grid;
+	gap: 2px;
+	padding-top: 0.35em;
+	font-size: 15px;
+	font-weight: 900;
+	line-height: 1.5;
+}
+
+.band__label span {
+	color: var(--muted);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.band__main {
+	grid-column: 3 / -1;
+	min-width: 0;
+}
+
+.rows,
+.tags,
+.projects,
+.search__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rows li + li,
+.projects li + li,
+.search__results li + li {
+	border-top: 1px solid var(--hair);
+}
+
+.rows__item {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 24px;
+	padding-block: 12px 14px;
+}
+
+.rows li:first-child .rows__item,
+.projects li:first-child a {
+	padding-top: 0;
+}
+
+.rows__main,
+.projects a,
+.search__hit {
+	display: grid;
+	gap: 4px;
+}
+
+.rows__title,
+.projects__name,
+.search__title {
+	font-family: var(--font-sans), sans-serif;
+	font-size: clamp(20px, 2.3vw, 32px);
+	font-weight: 900;
+	line-height: 1.2;
+	letter-spacing: -0.03em;
+	transition: color 150ms var(--ease);
+}
+
+.rows__item:hover .rows__title,
+.rows__item:focus-visible .rows__title,
+.projects a:hover .projects__name,
+.search__hit:hover .search__title,
+.search__hit:focus-visible .search__title {
+	color: var(--accent);
+}
+
+.rows__desc,
+.projects__desc,
+.search__snippet {
+	max-width: 44em;
+	font-family: var(--font-sans), sans-serif;
+	font-weight: 400;
+	line-height: 1.65;
+}
+
+.rows__date,
+.search__meta {
+	flex: none;
+	font-size: 14px;
+	font-weight: 900;
+	font-variant-numeric: tabular-nums;
+}
+
+.projects a {
+	padding-block: 12px 14px;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 clamp(16px, 2.4vw, 36px);
+}
+
+.tags a {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 4px;
+	min-height: 48px;
+	font-family: var(--font-sans), sans-serif;
+	font-size: clamp(26px, 3.6vw, 52px);
+	font-weight: 900;
+	line-height: 1.2;
+	letter-spacing: -0.04em;
+	transition: color 150ms var(--ease);
+}
+
+.tags a:hover,
+.tags a[aria-current='page'] {
+	color: var(--accent);
+}
+
+.tags__count {
+	color: var(--muted);
+	font-family: var(--font-latin), sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+.search__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.search__input {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 0 8px;
+	background: none;
+	border: 0;
+	border-bottom: 2px solid var(--ink);
+	border-radius: 0;
+	color: var(--ink);
+	font-family: var(--font-sans), sans-serif;
+	font-size: clamp(28px, 5.4vw, 84px);
+	font-weight: 900;
+	line-height: 1.1;
+	letter-spacing: -0.045em;
+}
+
+.search__input::placeholder {
+	color: color-mix(in srgb, var(--ink) 34%, var(--bg));
+}
+
+.search__input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.search__input:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 6px;
+}
+
+.search__status {
+	min-height: 1.5em;
+	margin-top: 8px;
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.search__hit {
+	padding-block: 12px 14px;
+}
+
+mark {
+	background: var(--accent);
+	color: var(--bg);
+}
+
+/* 标签页、关于页 */
+.page {
+	padding-block: clamp(24px, 3vw, 40px) clamp(56px, 7vw, 104px);
+	border-top: 2px solid var(--ink);
+}
+
+.page > * + * {
+	margin-top: clamp(32px, 5vw, 64px);
 }
 
 .empty {
@@ -589,6 +792,25 @@ a {
 		display: none;
 	}
 
+	.band__label {
+		grid-column: 1 / -1;
+		grid-auto-flow: column;
+		justify-content: start;
+		align-items: baseline;
+		gap: 12px;
+		padding-top: 0;
+		margin-bottom: 10px;
+	}
+
+	.band__main {
+		grid-column: 1 / -1;
+	}
+
+	.rows__item {
+		flex-direction: column;
+		gap: 4px;
+	}
+
 	.toc {
 		display: none;
 	}
@@ -609,6 +831,13 @@ a {
 	.sheet--plain .prose {
 		grid-column: 1 / -1;
 		font-size: 17px;
+	}
+}
+
+@media (max-width: 419px) {
+	/* 站名本身就回首页，最窄的屏幕上省掉「文章」这一项 */
+	.bar nav a:first-child {
+		display: none;
 	}
 }
 

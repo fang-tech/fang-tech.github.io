@@ -1,0 +1,23 @@
+---
+import { tagUrl } from '../lib/posts';
+
+interface Props {
+	tags: [string, number][];
+	current?: string;
+}
+
+const { tags, current } = Astro.props;
+---
+
+<ul class="tags">
+	{
+		tags.map(([tag, count]) => (
+			<li>
+				<a href={tagUrl(tag)} aria-current={tag === current ? 'page' : undefined}>
+					<span class="tags__name">{tag}</span>
+					<span class="tags__count">{count}</span>
+				</a>
+			</li>
+		))
+	}
+</ul>

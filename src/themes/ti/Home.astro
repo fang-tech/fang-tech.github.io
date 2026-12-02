@@ -1,7 +1,11 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
+import PostRows from '../../components/PostRows.astro';
+import Projects from '../../components/Projects.astro';
+import Search from '../../components/Search.astro';
+import TagCloud from '../../components/TagCloud.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-import { excerpt, numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import { groupBySeries, numDate, type Post, postUrl, readingStats, summary, tagCounts } from '../../lib/posts';
 import Bar from './Bar.astro';
 import Foot from './Foot.astro';
 import './ti.css';
@@ -10,7 +14,12 @@ interface Props {
 	posts: Post[];
 }
 
+const LATEST = 3;
+
 const { posts } = Astro.props;
+const latest = posts.slice(0, LATEST);
+const series = groupBySeries(posts);
+const tags = tagCounts(posts);
 ---
 
 <!doctype html>
@@ -19,13 +28,13 @@ const { posts } = Astro.props;
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
-		<Bar home />
+		<Bar current="home" />
 		<main id="main" class="wrap">
 			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
 			{posts.length === 0 && <p class="empty">还没有文章。</p>}
-			<ol class="wall" reversed>
+			<ol class="wall">
 				{
-					posts.map((post) => (
+					latest.map((post) => (
 						<li>
 							<a class="hl grid" href={postUrl(post)}>
 								<p class="hl__meta">
@@ -35,7 +44,7 @@ const { posts } = Astro.props;
 								</p>
 								<div class="hl__main">
 									<h2 class="hl__title">{post.data.title}</h2>
-									<p class="hl__desc">{post.data.description || excerpt(post, 120)[0]}</p>
+									<p class="hl__desc">{summary(post)}</p>
 								</div>
 								<span class="hl__go" aria-hidden="true">→</span>
 							</a>
@@ -43,6 +52,50 @@ const { posts } = Astro.props;
 					))
 				}
 			</ol>
+			<section class="band grid" aria-labelledby="find">
+				<h2 class="band__label" id="find">搜索</h2>
+				<div class="band__main">
+					<Search placeholder="搜索文章" />
+				</div>
+			</section>
+			{
+				posts.length > latest.length && (
+					<section aria-labelledby="index">
+						<h2 class="sr-only" id="index">
+							目录
+						</h2>
+						{series.map((group) => (
+							<div class="band grid">
+								<p class="band__label">
+									{group.name}
+									<span>{group.posts.length} 篇</span>
+								</p>
+								<div class="band__main">
+									<PostRows posts={group.posts} />
+								</div>
+							</div>
+						))}
+					</section>
+				)
+			}
+			{
+				tags.length > 0 && (
+					<section class="band grid" aria-labelledby="tags">
+						<h2 class="band__label" id="tags">
+							标签
+						</h2>
+						<div class="band__main">
+							<TagCloud tags={tags} />
+						</div>
+					</section>
+				)
+			}
+			<section class="band grid" id="projects" aria-labelledby="projects-title">
+				<h2 class="band__label" id="projects-title">项目</h2>
+				<div class="band__main">
+					<Projects />
+				</div>
+			</section>
 		</main>
 		<Foot />
 	</body>

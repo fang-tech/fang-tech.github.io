@@ -46,6 +46,57 @@ export function excerpt(post: Post, limit = 240) {
 	return paragraphs;
 }
 
+/** 一句话摘要：优先用 frontmatter 的 description，没有就取正文第一句 */
+export function summary(post: Post) {
+	if (post.data.description) return post.data.description;
+	const first = excerpt(post, 120)[0] ?? '';
+	return first.match(/^.*?[。！？!?]/)?.[0] ?? first;
+}
+
+const UNGROUPED = '其他';
+
+/** 文章属于哪个系列：frontmatter 的 series，没写就用第一个标签，都没有归到「其他」 */
+export function seriesOf(post: Post) {
+	return post.data.series ?? post.data.tags[0] ?? UNGROUPED;
+}
+
+/** 按系列分组。系列内从旧到新（顺着读），系列之间按最近更新排，「其他」放最后。posts 新的在前。 */
+export function groupBySeries(posts: Post[]) {
+	const groups = new Map<string, Post[]>();
+	for (const post of posts) {
+		const name = seriesOf(post);
+		groups.set(name, [post, ...(groups.get(name) ?? [])]);
+	}
+	return [...groups]
+		.map(([name, list]) => ({ name, posts: list }))
+		.sort((a, b) => Number(a.name === UNGROUPED) - Number(b.name === UNGROUPED));
+}
+
+/** 每个标签有几篇，多的在前 */
+export function tagCounts(posts: Post[]) {
+	const counts = new Map<string, number>();
+	for (const post of posts) {
+		for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+	}
+	return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+}
+
+export function tagUrl(tag: string) {
+	return `/tags/${encodeURIComponent(tag)}/`;
+}
+
+/** 去掉 Markdown 记号的正文，给站内搜索用 */
+export function plainText(post: Post) {
+	return (post.body ?? '')
+		.replace(/^(```.*|\s*-{3,}\s*|\s*\*{3,}\s*)$/gm, '')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+		.replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+		.replace(/[*`|]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
 // frontmatter 里的 pubDate: 2026-12-01 按 UTC 零点解析，所以日期一律按 UTC 取，不受构建机时区影响
 function parts(date: Date) {
 	return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };

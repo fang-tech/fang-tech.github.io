@@ -3,19 +3,21 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 import { SITE_TITLE } from '../../consts';
 
 interface Props {
-	home?: boolean;
+	current?: 'home' | 'tags' | 'about';
 }
 
-const { home = false } = Astro.props;
+const { current } = Astro.props;
+const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
 ---
 
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="bar wrap">
 	<a class="bar__name" href="/">{SITE_TITLE}</a>
 	<nav aria-label="站点">
-		<a class="underline" href="/" aria-current={home ? 'page' : undefined}>文章</a>
-		<a class="underline" href="/rss.xml">RSS</a>
-		<a class="underline" href="https://github.com/fang-tech">GitHub</a>
+		<a class="underline" href="/" aria-current={mark('home')}>文章</a>
+		<a class="underline" href="/tags/" aria-current={mark('tags')}>标签</a>
+		<a class="underline" href="/#projects">项目</a>
+		<a class="underline" href="/about/" aria-current={mark('about')}>关于</a>
 		<ThemeToggle />
 	</nav>
 </header>

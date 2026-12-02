@@ -4,10 +4,11 @@ import { SITE_TITLE } from '../../consts';
 
 interface Props {
 	path: string;
-	home?: boolean;
+	current?: 'home' | 'tags' | 'about';
 }
 
-const { path, home = false } = Astro.props;
+const { path, current } = Astro.props;
+const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
 ---
 
 <a class="skip-link" href="#main">跳到正文</a>
@@ -17,9 +18,10 @@ const { path, home = false } = Astro.props;
 		<span>:{path}</span>
 	</p>
 	<nav aria-label="站点">
-		<a href="/" aria-current={home ? 'page' : undefined}>文章</a>
-		<a href="/rss.xml">RSS</a>
-		<a href="https://github.com/fang-tech">GitHub</a>
+		<a href="/" aria-current={mark('home')}>文章</a>
+		<a href="/tags/" aria-current={mark('tags')}>标签</a>
+		<a href="/#projects">项目</a>
+		<a href="/about/" aria-current={mark('about')}>关于</a>
 		<ThemeToggle />
 	</nav>
 </header>

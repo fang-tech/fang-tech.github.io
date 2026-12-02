@@ -1,0 +1,11 @@
+---
+import Page from '@theme/Page.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import { getPublishedPosts, tagCounts } from '../../lib/posts';
+
+const tags = tagCounts(await getPublishedPosts());
+---
+
+<Page title="标签" current="tags">
+	{tags.length === 0 ? <p>还没有带标签的文章。</p> : <TagCloud tags={tags} />}
+</Page>

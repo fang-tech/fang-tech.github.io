@@ -1,0 +1,48 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Top from './Top.astro';
+import './term.css';
+
+interface Props {
+	title: string;
+	kicker?: string;
+	note?: string;
+	current?: 'home' | 'tags' | 'about';
+}
+
+const { title, kicker, note, current } = Astro.props;
+const path = current === 'about' ? '~/about.md' : kicker ? `~/blog/tags/${title}` : '~/blog/tags';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={`${title} · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Top path={path} current={current} />
+		<main id="main">
+			<dl class="matter">
+				<dt>{kicker ? 'tag:' : 'title:'}</dt>
+				<dd><h1>{title}</h1></dd>
+				{
+					note && (
+						<>
+							<dt>count:</dt>
+							<dd>{note}</dd>
+						</>
+					)
+				}
+			</dl>
+			<div class="page">
+				<slot />
+			</div>
+		</main>
+		<footer class="mode">
+			<span class="mode__mode">READ</span>
+			<span class="mode__fill">{path.split('/').pop()}</span>
+			<span>&copy; {new Date().getFullYear()} fang-tech</span>
+		</footer>
+	</body>
+</html>

@@ -1,7 +1,10 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
+import Projects from '../../components/Projects.astro';
+import Search from '../../components/Search.astro';
+import TagCloud from '../../components/TagCloud.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-import { excerpt, numDate, type Post, postUrl, readingStats } from '../../lib/posts';
+import { groupBySeries, numDate, type Post, postUrl, readingStats, summary, tagCounts } from '../../lib/posts';
 import Top from './Top.astro';
 import './term.css';
 
@@ -9,8 +12,14 @@ interface Props {
 	posts: Post[];
 }
 
+const LATEST = 4;
+
 const { posts } = Astro.props;
+const latest = posts.slice(0, LATEST);
+const series = groupBySeries(posts);
+const tags = tagCounts(posts);
 const width = Math.max(2, String(posts.length).length);
+const numberOf = (post: Post) => String(posts.length - posts.indexOf(post)).padStart(width, '0');
 ---
 
 <!doctype html>
@@ -19,65 +28,103 @@ const width = Math.max(2, String(posts.length).length);
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body class="home">
-		<Top path="~/blog" home />
-		<main id="main">
-			<div class="list__head" aria-hidden="true">
-				<span>#</span>
-				<span>日期</span>
-				<span>标题</span>
-				<span>阅读</span>
-			</div>
-			{posts.length === 0 && <p class="empty">还没有文章。</p>}
-			<ol class="list" reversed>
-				{
-					posts.map((post, i) => {
-						const stats = readingStats(post);
-						return (
+		<Top path="~/blog" current="home" />
+		<main id="main" class="browser">
+			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
+			<section class="pane-latest" aria-labelledby="latest">
+				<h2 class="list__head" id="latest">
+					<span># 最新</span>
+					<span>{latest.length} / {posts.length}</span>
+				</h2>
+				{posts.length === 0 && <p class="empty">还没有文章。</p>}
+				<ol class="list">
+					{
+						latest.map((post) => (
 							<li>
 								<a class="row" href={postUrl(post)}>
-									<span class="row__no">{String(posts.length - i).padStart(width, '0')}</span>
+									<span class="row__no">{numberOf(post)}</span>
 									<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
 									<span class="row__main">
 										<span class="row__title">{post.data.title}</span>
-										{post.data.description && <span class="row__desc">{post.data.description}</span>}
+										<span class="row__desc">{summary(post)}</span>
 									</span>
-									<span class="row__read">{stats.minutes} min</span>
+									<span class="row__read">{readingStats(post).minutes} min</span>
 								</a>
-								{/* 预览只是把正文开头再摆一遍，读屏直接进文章即可 */}
-								<div class="preview" aria-hidden="true">
-									<p class="preview__path">~/blog/{post.id.split('/').pop()}.md</p>
-									<p class="preview__title">{post.data.title}</p>
-									<p class="preview__meta">
-										{numDate(post.data.pubDate)}
-										{post.data.tags.length > 0 && ` · [${post.data.tags.join(', ')}]`} · {stats.count} 字
-									</p>
-									<div class="preview__text">
-										{post.data.description && <p class="preview__lead">{post.data.description}</p>}
-										{excerpt(post, 520).map((text) => (
-											<p>{text}</p>
-										))}
-									</div>
-								</div>
 							</li>
-						);
-					})
+						))
+					}
+				</ol>
+			</section>
+			{/* 宽屏时这一块固定在右侧；窄屏时它的几段按顺序插进页面里 */}
+			<div class="side">
+				<section class="side__block side__search">
+					<Search placeholder="搜索标题和正文">/</Search>
+				</section>
+				{
+					tags.length > 0 && (
+						<section class="side__block side__tags" aria-labelledby="tags">
+							<h2 class="side__head" id="tags">
+								# 标签
+							</h2>
+							<TagCloud tags={tags} />
+						</section>
+					)
 				}
-			</ol>
+				<section class="side__block side__projects" id="projects" aria-labelledby="projects-title">
+					<h2 class="side__head" id="projects-title"># 项目</h2>
+					<Projects />
+				</section>
+			</div>
+			{
+				posts.length > latest.length && (
+					<section class="pane-tree" aria-labelledby="index">
+						<h2 class="list__head" id="index">
+							<span># 目录 · 按系列</span>
+							<span>{series.length} 个系列</span>
+						</h2>
+						{series.map((group) => (
+							<div class="tree">
+								<p class="tree__dir">
+									<span>{group.name}/</span>
+									<span>{group.posts.length} 篇</span>
+								</p>
+								<ol class="list">
+									{group.posts.map((post) => (
+										<li>
+											<a class="row row--tree" href={postUrl(post)}>
+												<span class="row__no">{numberOf(post)}</span>
+												<span class="row__main">
+													<span class="row__title">{post.data.title}</span>
+													<span class="row__desc">{summary(post)}</span>
+												</span>
+												<time datetime={post.data.pubDate.toISOString()}>{numDate(post.data.pubDate)}</time>
+											</a>
+										</li>
+									))}
+								</ol>
+							</div>
+						))}
+					</section>
+				)
+			}
 		</main>
 		<footer class="mode">
 			<span class="mode__mode">NORMAL</span>
 			<span>{posts.length} 篇</span>
 			<span class="mode__fill mode__keys">
-				<kbd>j</kbd>/<kbd>k</kbd> 选择　<kbd>Enter</kbd> 打开
+				<kbd>j</kbd>/<kbd>k</kbd> 选择　<kbd>Enter</kbd> 打开　<kbd>/</kbd> 搜索
 			</span>
 			<span class="mode__fill" aria-hidden="true"></span>
+			<a href="/rss.xml">RSS</a>
+			<a href="https://github.com/fang-tech">GitHub</a>
 			<span>&copy; {new Date().getFullYear()} fang-tech</span>
 		</footer>
 		<script>
-			// j / k 在文章行之间移动焦点，Enter 由链接自己处理
+			// j / k 在文章行之间移动焦点，Enter 由链接自己处理；在搜索框里打字时不抢键
 			const rows = [...document.querySelectorAll<HTMLAnchorElement>('.row')];
 			document.addEventListener('keydown', (event) => {
 				if (event.metaKey || event.ctrlKey || event.altKey) return;
+				if (document.activeElement instanceof HTMLInputElement) return;
 				const step = event.key === 'j' ? 1 : event.key === 'k' ? -1 : 0;
 				if (step === 0 || rows.length === 0) return;
 				const current = rows.indexOf(document.activeElement as HTMLAnchorElement);

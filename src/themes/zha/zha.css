@@ -165,12 +165,12 @@ a:focus-visible .draw {
 
 .stream {
 	margin: 0;
-	padding: 0 0 clamp(40px, 6vw, 88px);
+	padding: 0;
 	list-style: none;
 }
 
 .entry {
-	padding-block: clamp(36px, 5vw, 68px);
+	padding-block: clamp(28px, 3.6vw, 48px);
 	border-top: 1px solid var(--hair);
 }
 
@@ -214,35 +214,217 @@ a:focus-visible .draw {
 }
 
 .entry__body {
-	margin-top: 18px;
+	max-width: 34em;
+	margin-top: 14px;
 	font-size: clamp(17px, 1.4vw, 19px);
-	line-height: 2;
-}
-
-.entry__body p + p {
-	margin-top: 0.7em;
+	line-height: 1.9;
 }
 
 .lede {
 	font-weight: 700;
 }
 
-.more {
+/* ---------- 首页下半：检索、按系列的目录、标签、项目。页边写这一段是什么，右边放内容 ---------- */
+
+.block {
+	padding-block: clamp(22px, 2.8vw, 36px);
+	border-top: 1px solid var(--hair);
+}
+
+main > .block:last-child {
+	margin-bottom: clamp(32px, 5vw, 72px);
+}
+
+.block__label {
+	display: grid;
+	gap: 2px;
+	align-content: start;
+	padding-top: 0.55em;
+	color: var(--accent);
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.7;
+}
+
+.block__label span {
+	color: var(--muted);
+}
+
+.rows,
+.tags,
+.projects,
+.search__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rows li + li,
+.projects li + li {
+	border-top: 1px solid var(--hair);
+}
+
+.rows__item {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 24px;
+	min-height: 48px;
+	padding-block: 12px;
+}
+
+.rows__main {
+	display: grid;
+	gap: 2px;
+}
+
+.rows__title {
+	justify-self: start;
+	font-size: clamp(19px, 1.6vw, 22px);
+	line-height: 1.5;
+	background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0 2px;
+	transition: background-size 240ms var(--ease);
+}
+
+.rows__item:hover .rows__title,
+.rows__item:focus-visible .rows__title {
+	background-size: 100% 2px;
+}
+
+.rows__desc {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+.rows__date {
+	flex: none;
+	color: var(--muted);
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 22px;
+}
+
+.tags a {
 	display: inline-flex;
-	align-items: center;
+	align-items: baseline;
+	gap: 6px;
 	min-height: 44px;
-	margin-top: 10px;
+	padding-top: 8px;
+	font-size: clamp(19px, 1.6vw, 22px);
+	transition: color 150ms var(--ease);
+}
+
+.tags a:hover,
+.tags a[aria-current='page'] {
 	color: var(--accent);
 }
 
-.more span {
-	display: inline-block;
-	margin-left: 0.3em;
-	transition: transform 150ms var(--ease);
+.tags__count {
+	color: var(--muted);
+	font-size: 14px;
 }
 
-.more:hover span {
-	transform: translateX(3px);
+.projects a {
+	display: grid;
+	gap: 2px;
+	padding-block: 12px;
+}
+
+.projects__name {
+	justify-self: start;
+	font-size: clamp(19px, 1.6vw, 22px);
+	background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0 2px;
+	transition: background-size 240ms var(--ease);
+}
+
+.projects a:hover .projects__name {
+	background-size: 100% 2px;
+}
+
+.projects__desc {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+.search__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.search__input {
+	width: 100%;
+	min-height: 48px;
+	padding: 6px 0;
+	background: none;
+	border: 0;
+	border-bottom: 1px solid var(--ink);
+	border-radius: 0;
+	color: var(--ink);
+	font: inherit;
+	font-size: clamp(19px, 1.6vw, 22px);
+}
+
+.search__input::placeholder {
+	color: var(--muted);
+}
+
+.search__input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+.search__status {
+	min-height: 1.7em;
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 15px;
+}
+
+.search__results li + li {
+	border-top: 1px solid var(--hair);
+}
+
+.search__hit {
+	display: grid;
+	gap: 2px;
+	padding-block: 12px;
+}
+
+.search__title {
+	font-size: clamp(19px, 1.6vw, 22px);
+}
+
+.search__hit:hover .search__title,
+.search__hit:focus-visible .search__title {
+	color: var(--accent);
+}
+
+.search__meta,
+.search__snippet {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+mark {
+	background: none;
+	color: var(--accent);
+	font-weight: 700;
+}
+
+/* 标签页、关于页 */
+.page > * + * {
+	margin-top: clamp(28px, 4vw, 48px);
 }
 
 @keyframes settle {
@@ -519,12 +701,32 @@ a:focus-visible .draw {
 		margin-bottom: 10px;
 	}
 
+	.block__label {
+		grid-auto-flow: column;
+		justify-content: start;
+		gap: 14px;
+		padding-top: 0;
+		margin-bottom: 6px;
+	}
+
+	.rows__item {
+		flex-direction: column;
+		gap: 2px;
+	}
+
 	.toc {
 		display: none;
 	}
 
 	.prose {
 		grid-column: 1;
+	}
+}
+
+@media (max-width: 419px) {
+	/* 站名本身就回首页，最窄的屏幕上省掉「文章」这一项 */
+	.bar nav a:first-child {
+		display: none;
 	}
 }
 

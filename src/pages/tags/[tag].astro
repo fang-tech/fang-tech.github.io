@@ -1,0 +1,28 @@
+---
+import Page from '@theme/Page.astro';
+import PostRows from '../../components/PostRows.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import { getPublishedPosts, type Post, tagCounts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	const tags = tagCounts(posts);
+	return tags.map(([tag]) => ({
+		params: { tag },
+		props: { tags, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+	}));
+}
+
+interface Props {
+	tags: [string, number][];
+	posts: Post[];
+}
+
+const { tag } = Astro.params;
+const { tags, posts } = Astro.props;
+---
+
+<Page title={tag} kicker="标签" note={`${posts.length} 篇`} current="tags">
+	<PostRows posts={posts} />
+	<TagCloud tags={tags} current={tag} />
+</Page>
