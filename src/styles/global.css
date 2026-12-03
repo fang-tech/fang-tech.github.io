@@ -166,12 +166,17 @@ a:focus-visible .draw {
 
 .mast__rule {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 16px;
+	gap: 2px 16px;
 	padding-block: 8px;
 	border-top: 4px solid var(--ink);
 	border-bottom: 1px solid var(--ink);
 	font-size: 14px;
+}
+
+.mast__rule span {
+	white-space: nowrap;
 }
 
 @keyframes settle {
