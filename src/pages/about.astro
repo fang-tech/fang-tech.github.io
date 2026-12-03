@@ -1,6 +1,9 @@
 ---
+import { render } from 'astro:content';
 import Page from '../layouts/Page.astro';
-import { Content } from '../about.md';
+import { getSite } from '../lib/site';
+
+const { Content } = await render(await getSite());
 ---
 
 <Page title="关于" current="about">

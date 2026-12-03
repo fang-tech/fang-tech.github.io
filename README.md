@@ -8,6 +8,25 @@
 
 `src/content/blog/` 是同步出来的镜像，不要在这里直接改文章，下次同步会覆盖。
 
+## 站点信息
+
+站点名、标语、简介、页脚链接和关于页写在 Knowledge 的 `blog/site.md`，和文章一起同步过来（本仓库 `src/content/blog/site.md` 是它的镜像）：
+
+```md
+---
+title: 方天宇（愿）          # 顶栏站名、浏览器标签页、RSS、页脚版权
+tagline: 技术博客            # 顶栏下面左边那行小字
+description: 方天宇（愿）的技术博客  # 搜索引擎和 RSS 的简介
+links:                        # 页脚「关于」「RSS」后面的外链，可以写多个
+  - label: GitHub
+    url: https://github.com/fang-tech
+---
+
+关于页的正文（Markdown）
+```
+
+`site.md` 不会被当成文章；缺了它或者字段不对，构建会失败。
+
 ## 文章格式
 
 ```md
@@ -45,7 +64,7 @@ draft: false
 - `/archive/`：完整目录，按系列分组，系列内从旧到新，方便顺着读。
 - `/tags/` 和 `/tags/<标签>/`：标签列表和每个标签下的文章。标签名里字母、数字、中文以外的字符在网址里写成 `~` 加十六进制（`C#` 的页面是 `/tags/C~23/`），页面上显示的仍是原来的名字。
 - `/columns/` 和 `/columns/<栏目>/`：栏目列表和每个栏目下的文章，网址写法和标签一样。
-- `/about/`：关于页，内容在 `src/about.md`。
+- `/about/`：关于页，内容是 `site.md` 的正文。
 
 ## 样式
 

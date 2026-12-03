@@ -5,7 +5,6 @@ import Footer from '../components/Footer.astro';
 import Masthead from '../components/Masthead.astro';
 import SeriesList from '../components/SeriesList.astro';
 import TagCloud from '../components/TagCloud.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import {
 	getColumns,
 	getPublishedPosts,
@@ -17,6 +16,7 @@ import {
 	tagCounts,
 	zhDate,
 } from '../lib/posts';
+import { getSite } from '../lib/site';
 
 // 首页要在一屏里放完，所以每一栏都有上限，多出来的去目录页和标签页看
 const SECOND = 2;
@@ -24,6 +24,7 @@ const SERIES = 5;
 const TAGS = 8;
 const COLUMNS = 3;
 
+const site = (await getSite()).data;
 const posts = await getPublishedPosts();
 const [lead, ...rest] = posts;
 const second = rest.slice(0, SECOND);
@@ -36,15 +37,15 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={site.title} description={site.description} />
 	</head>
 	<body class="home">
 		<Masthead
-			left={`技术博客 · 共 ${posts.length} 篇`}
+			left={`${site.tagline} · 共 ${posts.length} 篇`}
 			right={lead ? `最近更新 ${zhDate(lead.data.pubDate)}` : ''}
 		/>
 		<main id="main" class="front wrap">
-			<h1 class="sr-only">{SITE_DESCRIPTION}</h1>
+			<h1 class="sr-only">{site.description}</h1>
 			{!lead && <p class="standfirst">还没有文章。</p>}
 			{
 				lead && (
