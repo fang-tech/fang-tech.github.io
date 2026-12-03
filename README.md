@@ -14,7 +14,8 @@
 
 ```md
 ---
-title: 方天宇（愿）          # 顶栏站名、浏览器标签页、RSS、页脚版权
+title: 方天宇（愿）          # 顶栏站名、页脚版权
+tabTitle: fang’s blog        # 浏览器标签页、RSS 的标题
 tagline: 技术博客            # 顶栏下面左边那行小字
 description: 方天宇（愿）的技术博客  # 搜索引擎和 RSS 的简介
 links:                        # 页脚「关于」「RSS」后面的外链，可以写多个

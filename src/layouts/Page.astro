@@ -18,7 +18,7 @@ const site = (await getSite()).data;
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`${title} · ${site.title}`} description={site.description} />
+		<BaseHead title={`${title} · ${site.tabTitle}`} description={site.description} />
 	</head>
 	<body>
 		<Masthead current={current} left={kicker ?? ''} right={note ?? ''} />
