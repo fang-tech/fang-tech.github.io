@@ -1,5 +1,6 @@
 ---
 title: 方天宇（愿）
+tabTitle: fang’s blog
 tagline: 技术博客
 description: 方天宇（愿）的技术博客
 links:

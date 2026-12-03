@@ -17,6 +17,7 @@ const site = defineCollection({
 	loader: glob({ base, pattern: SITE_FILE }),
 	schema: z.object({
 		title: z.string().trim().min(1),
+		tabTitle: z.string().trim().min(1),
 		tagline: z.string().trim().min(1),
 		description: z.string().trim().min(1),
 		links: z.array(z.object({ label: z.string().trim().min(1), url: z.string().url() })).default([]),
