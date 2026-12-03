@@ -168,12 +168,17 @@ a:focus-visible .draw {
 
 .mast__rule {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 16px;
+	gap: 2px 16px;
 	padding-block: 8px;
 	border-top: 4px solid var(--ink);
 	border-bottom: 1px solid var(--ink);
 	font-size: 14px;
+}
+
+.mast__rule span {
+	white-space: nowrap;
 }
 
 @keyframes settle {
@@ -590,6 +595,88 @@ mark {
 
 .page .prose {
 	max-width: 36em;
+}
+
+.writing {
+	min-width: 0;
+}
+
+.writing .label {
+	flex-wrap: wrap;
+	gap: 4px 16px;
+}
+
+.writing .label span {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.writing__scroll {
+	margin-top: 14px;
+	overflow-x: auto;
+	direction: rtl;
+}
+
+.writing__grid {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(10px, 1fr);
+	grid-template-columns: auto;
+	grid-template-rows: auto repeat(7, auto);
+	gap: 3px;
+	min-width: min-content;
+	direction: ltr;
+	color: var(--muted);
+	font-size: 11px;
+	line-height: 1;
+}
+
+.writing__weekday {
+	align-self: center;
+	padding-right: 6px;
+}
+
+.writing__month {
+	padding-bottom: 4px;
+	overflow: visible;
+	white-space: nowrap;
+}
+
+.writing__cell {
+	display: block;
+	aspect-ratio: 1;
+	border-radius: 2px;
+	background: var(--tint);
+}
+
+.writing__cell[data-level='1'] {
+	background: color-mix(in srgb, var(--accent) 30%, var(--paper));
+}
+
+.writing__cell[data-level='2'] {
+	background: color-mix(in srgb, var(--accent) 55%, var(--paper));
+}
+
+.writing__cell[data-level='3'] {
+	background: color-mix(in srgb, var(--accent) 78%, var(--paper));
+}
+
+.writing__cell[data-level='4'] {
+	background: var(--accent);
+}
+
+.writing__legend .writing__cell {
+	width: 11px;
+}
+
+.writing__legend {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 3px;
+	margin-top: 8px;
+	color: var(--muted);
+	font-size: 12px;
 }
 
 .group {

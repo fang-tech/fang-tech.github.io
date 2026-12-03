@@ -1,6 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import PostRows from '../../components/PostRows.astro';
+import WritingHeatmap from '../../components/WritingHeatmap.astro';
 import { getPublishedPosts, groupBySeries } from '../../lib/posts';
 
 const posts = await getPublishedPosts();
@@ -8,6 +9,7 @@ const series = groupBySeries(posts);
 ---
 
 <Page title="目录" note={`${posts.length} 篇 · ${series.length} 个系列`} current="archive">
+	<WritingHeatmap />
 	{posts.length === 0 && <p>还没有文章。</p>}
 	{
 		series.map((group) => (
