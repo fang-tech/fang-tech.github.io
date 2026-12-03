@@ -11,6 +11,18 @@ function parseColumns(text: string) {
 	return list.map((column, order) => ({ ...column, id: String(column.name).trim(), order }));
 }
 
+const SITE_FILE = 'site.md';
+
+const site = defineCollection({
+	loader: glob({ base, pattern: SITE_FILE }),
+	schema: z.object({
+		title: z.string().trim().min(1),
+		tagline: z.string().trim().min(1),
+		description: z.string().trim().min(1),
+		links: z.array(z.object({ label: z.string().trim().min(1), url: z.string().url() })).default([]),
+	}),
+});
+
 const columns = defineCollection({
 	loader: file(`${base}/columns.yaml`, { parser: parseColumns }),
 	schema: ({ image }) =>
@@ -23,7 +35,7 @@ const columns = defineCollection({
 });
 
 const blog = defineCollection({
-	loader: glob({ base, pattern: '**/*.{md,mdx}' }),
+	loader: glob({ base, pattern: ['**/*.{md,mdx}', `!${SITE_FILE}`] }),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
@@ -40,4 +52,4 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog, columns };
+export const collections = { blog, columns, site };

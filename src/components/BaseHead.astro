@@ -2,7 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
-import { SITE_TITLE } from '../consts';
+import { getSite } from '../lib/site';
 import '../styles/scheme.css';
 import '../styles/global.css';
 
@@ -15,6 +15,7 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = FallbackImage } = Astro.props;
+const site = (await getSite()).data;
 ---
 
 <!-- Global Metadata -->
@@ -26,7 +27,7 @@ const { title, description, image = FallbackImage } = Astro.props;
 <link
 	rel="alternate"
 	type="application/rss+xml"
-	title={SITE_TITLE}
+	title={site.title}
 	href={new URL('rss.xml', Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />

@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Masthead from '../components/Masthead.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getSite } from '../lib/site';
 
 interface Props {
 	title: string;
@@ -12,15 +12,16 @@ interface Props {
 }
 
 const { title, kicker, note, current } = Astro.props;
+const site = (await getSite()).data;
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`${title} · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title={`${title} · ${site.title}`} description={site.description} />
 	</head>
 	<body>
-		<Masthead current={current} left={kicker ?? '技术博客'} right={note ?? ''} />
+		<Masthead current={current} left={kicker ?? site.tagline} right={note ?? ''} />
 		<main id="main" class="wrap">
 			<header class="head head--page">
 				<h1>{title}</h1>

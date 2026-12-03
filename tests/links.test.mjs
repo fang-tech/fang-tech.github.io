@@ -94,3 +94,17 @@ test('栏目按 columns.yaml 的顺序排，每个栏目链接都能打开，带
 		assert.deepEqual(titles, COLUMNS[name]);
 	}
 });
+
+test('站点名、标语、页脚链接和关于页都取自 site.md，site.md 不算文章', () => {
+	const home = read('index.html');
+	assert.match(home, /<a class="mast__name" href="\/">测试站（Test）<\/a>/);
+	assert.match(home, /<title>测试站（Test）<\/title>/);
+	assert.match(home, /测试标语 · 共 4 篇/);
+	assert.match(home, /<a class="draw" href="https:\/\/example.com\/">\s*主页\s*<\/a>/);
+	assert.ok(!fs.existsSync(path.join(dist, 'blog', 'site')), 'site.md 不应该生成文章页');
+
+	const about = read('about', 'index.html');
+	assert.match(about, /<title>关于 · 测试站（Test）<\/title>/);
+	assert.match(about, /<p>关于页正文。<\/p>/);
+	assert.match(read('rss.xml'), /<title>测试站（Test）<\/title>/);
+});

@@ -103,6 +103,7 @@ a:focus-visible .draw {
 .mast__bar {
 	position: relative;
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
 	gap: 16px;
@@ -117,6 +118,7 @@ a:focus-visible .draw {
 	font-size: 30px;
 	line-height: 1;
 	letter-spacing: -0.02em;
+	white-space: nowrap;
 	text-decoration: none;
 }
 

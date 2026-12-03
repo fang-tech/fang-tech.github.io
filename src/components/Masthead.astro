@@ -1,7 +1,7 @@
 ---
 import Search from './Search.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { SITE_TITLE } from '../consts';
+import { getSite } from '../lib/site';
 
 interface Props {
 	current?: 'archive' | 'columns' | 'tags' | 'about';
@@ -10,13 +10,14 @@ interface Props {
 }
 
 const { current, left, right } = Astro.props;
+const site = (await getSite()).data;
 const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
 ---
 
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="mast wrap">
 	<div class="mast__bar">
-		<a class="mast__name" href="/">{SITE_TITLE}</a>
+		<a class="mast__name" href="/">{site.title}</a>
 		<nav class="mast__nav" aria-label="站点">
 			<a href="/archive/" aria-current={mark('archive')}>目录</a>
 			<a href="/columns/" aria-current={mark('columns')}>栏目</a>

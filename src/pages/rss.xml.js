@@ -1,12 +1,13 @@
 import rss from '@astrojs/rss';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getPublishedPosts } from '../lib/posts';
+import { getSite } from '../lib/site';
 
 export async function GET(context) {
+	const site = (await getSite()).data;
 	const posts = await getPublishedPosts();
 	return rss({
-		title: SITE_TITLE,
-		description: SITE_DESCRIPTION,
+		title: site.title,
+		description: site.description,
 		site: context.site,
 		items: posts.map((post) => ({
 			title: post.data.title,
