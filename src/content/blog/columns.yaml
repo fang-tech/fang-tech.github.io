@@ -1,0 +1,7 @@
+# 博客首页「栏目」一栏，按这里的顺序显示前三个，全部栏目在 /columns/。
+# name：栏目名，文章 frontmatter 里写 column: <栏目名> 归到这个栏目
+# icon：图标，相对本文件的图片路径，svg、png、jpg 都行
+# description：可选，一句话介绍
+- name: 建站
+  icon: icons/site.svg
+  description: 这个博客本身怎么搭、怎么写、怎么发布
