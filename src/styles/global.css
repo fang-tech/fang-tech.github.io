@@ -1117,6 +1117,18 @@ article .prose > p:first-child::first-letter {
 		gap: 4px;
 	}
 
+	.mast__name {
+		flex-basis: 100%;
+	}
+
+	.mast__nav {
+		margin-left: -8px;
+	}
+
+	.mast__tools {
+		margin-left: auto;
+	}
+
 	.mast__bar {
 		gap: 4px;
 	}
@@ -1163,13 +1175,6 @@ article .prose > p:first-child::first-letter {
 
 	/* 只藏占位用的空 span，别把标题里的 span 也藏掉 */
 	.pager > span {
-		display: none;
-	}
-}
-
-@media (max-width: 379px) {
-	/* 最窄的手机上顶栏放不下三项：「关于」页脚里也有，这里先省掉 */
-	.mast__nav a[href='/about/'] {
 		display: none;
 	}
 }

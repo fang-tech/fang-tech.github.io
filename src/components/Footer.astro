@@ -8,7 +8,6 @@ const site = (await getSite()).data;
 	<div class="foot__row">
 		<span>&copy; {new Date().getFullYear()} {site.title}</span>
 		<nav aria-label="页脚">
-			<a class="draw" href="/about/">关于</a>
 			<a class="draw" href="/rss.xml">RSS</a>
 			{
 				site.links.map((link) => (

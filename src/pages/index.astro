@@ -45,8 +45,8 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 	</head>
 	<body class="home">
 		<Masthead
-			left={`${site.tagline} · 共 ${posts.length} 篇 · 连续写作 ${streak} 天`}
-			right={lead ? `最近更新 ${zhDate(lead.data.pubDate)}` : ''}
+			left={site.tagline}
+			right={`共 ${posts.length} 篇 · 连续写作 ${streak} 天`}
 		/>
 		<main id="main" class="front wrap">
 			<h1 class="sr-only">{site.description}</h1>
@@ -95,7 +95,7 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 						<section aria-labelledby="series">
 							<h2 class="label" id="series">
 								系列
-								<a class="draw" href="/archive/">全部 {posts.length} 篇 →</a>
+								{series.length > SERIES && <a class="draw" href="/archive/">全部 {series.length} 个 →</a>}
 							</h2>
 							<SeriesList series={series.slice(0, SERIES)} />
 						</section>
@@ -106,7 +106,7 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 						<section aria-labelledby="tags">
 							<h2 class="label" id="tags">
 								标签
-								<a class="draw" href="/tags/">全部 {tags.length} 个 →</a>
+								{tags.length > TAGS && <a class="draw" href="/tags/">全部 {tags.length} 个 →</a>}
 							</h2>
 							<TagCloud tags={tags.slice(0, TAGS)} />
 						</section>
@@ -117,7 +117,7 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 						<section aria-labelledby="columns">
 							<h2 class="label" id="columns">
 								栏目
-								<a class="draw" href="/columns/">全部 {columns.length} 个 →</a>
+								{columns.length > COLUMNS && <a class="draw" href="/columns/">全部 {columns.length} 个 →</a>}
 							</h2>
 							<Columns columns={columns.slice(0, COLUMNS)} />
 						</section>

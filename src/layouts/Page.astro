@@ -21,7 +21,7 @@ const site = (await getSite()).data;
 		<BaseHead title={`${title} · ${site.title}`} description={site.description} />
 	</head>
 	<body>
-		<Masthead current={current} left={kicker ?? site.tagline} right={note ?? ''} />
+		<Masthead current={current} left={kicker ?? ''} right={note ?? ''} />
 		<main id="main" class="wrap">
 			<header class="head head--page">
 				<h1>{title}</h1>
