@@ -1,0 +1,47 @@
+---
+import { TIME_ZONE } from '../consts';
+import writing from '../data/writing.json';
+import { calendar, currentStreak, longestStreak, todayIn } from '../lib/writing';
+
+const today = todayIn(TIME_ZONE);
+const weeks = calendar(writing, today);
+const activeDays = weeks.flat().filter((cell) => cell && cell.count > 0).length;
+const monthOf = (week: (typeof weeks)[number]) => Number(week[0]?.day.slice(5, 7));
+const WEEKDAYS = ['一', '', '三', '', '五', '', ''];
+---
+
+<section class="writing" aria-labelledby="writing">
+	<h2 class="label" id="writing">
+		写作记录
+		<span>当前连续 {currentStreak(writing, today)} 天 · 最长连续 {longestStreak(writing)} 天 · 过去一年写了 {activeDays} 天</span>
+	</h2>
+	<div class="writing__scroll">
+		<div class="writing__grid">
+			<span></span>
+			{WEEKDAYS.map((name) => <span class="writing__weekday">{name}</span>)}
+			{
+				weeks.map((week, i) => (
+					<>
+						<span class="writing__month">{i === 0 || monthOf(week) !== monthOf(weeks[i - 1]) ? `${monthOf(week)}月` : ''}</span>
+						{week.map((cell) =>
+							cell ? (
+								<span
+									class="writing__cell"
+									data-level={cell.level}
+									title={cell.count > 0 ? `${cell.day} · 新增 ${cell.count} 行` : `${cell.day} · 没写`}
+								/>
+							) : (
+								<span />
+							),
+						)}
+					</>
+				))
+			}
+		</div>
+	</div>
+	<p class="writing__legend" aria-hidden="true">
+		少
+		{[0, 1, 2, 3, 4].map((level) => <span class="writing__cell" data-level={level} />)}
+		多
+	</p>
+</section>

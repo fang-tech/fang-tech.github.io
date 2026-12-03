@@ -5,7 +5,8 @@ import Footer from '../components/Footer.astro';
 import Masthead from '../components/Masthead.astro';
 import SeriesList from '../components/SeriesList.astro';
 import TagCloud from '../components/TagCloud.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION, SITE_TITLE, TIME_ZONE } from '../consts';
+import writing from '../data/writing.json';
 import {
 	getColumns,
 	getPublishedPosts,
@@ -17,6 +18,7 @@ import {
 	tagCounts,
 	zhDate,
 } from '../lib/posts';
+import { currentStreak, todayIn } from '../lib/writing';
 
 // 首页要在一屏里放完，所以每一栏都有上限，多出来的去目录页和标签页看
 const SECOND = 2;
@@ -30,6 +32,7 @@ const second = rest.slice(0, SECOND);
 const series = groupBySeries(posts);
 const tags = tagCounts(posts);
 const columns = await getColumns(posts);
+const streak = currentStreak(writing, todayIn(TIME_ZONE));
 const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 ---
 
@@ -40,7 +43,7 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 	</head>
 	<body class="home">
 		<Masthead
-			left={`技术博客 · 共 ${posts.length} 篇`}
+			left={`技术博客 · 共 ${posts.length} 篇 · 连续写作 ${streak} 天`}
 			right={lead ? `最近更新 ${zhDate(lead.data.pubDate)}` : ''}
 		/>
 		<main id="main" class="front wrap">
