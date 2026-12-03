@@ -72,6 +72,20 @@ export function groupBySeries(posts: Post[]) {
 		.sort((a, b) => Number(a.name === UNGROUPED) - Number(b.name === UNGROUPED));
 }
 
+export type Column = CollectionEntry<'columns'>['data'] & { posts: Post[] };
+
+export async function getColumns(posts: Post[]): Promise<Column[]> {
+	const columns = await getCollection('columns');
+	const names = new Set(columns.map((column) => column.id));
+	for (const post of posts) {
+		const name = post.data.column?.id;
+		if (name && !names.has(name)) throw new Error(`文章 ${post.id} 的栏目「${name}」在 columns.yaml 里找不到（columns.yaml 写错时，构建日志开头有 file-loader 的报错）`);
+	}
+	return columns
+		.sort((a, b) => a.data.order - b.data.order)
+		.map((column) => ({ ...column.data, posts: posts.filter((post) => post.data.column?.id === column.id) }));
+}
+
 /** 每个标签有几篇，多的在前 */
 export function tagCounts(posts: Post[]) {
 	const counts = new Map<string, number>();
@@ -99,6 +113,10 @@ export function urlSlug(name: string) {
 
 export function tagUrl(tag: string) {
 	return `/tags/${encodeURIComponent(urlSlug(tag))}/`;
+}
+
+export function columnUrl(name: string) {
+	return `/columns/${encodeURIComponent(urlSlug(name))}/`;
 }
 
 export function seriesUrl(id: string) {

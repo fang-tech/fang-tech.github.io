@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { type Column, columnUrl } from '../lib/posts';
+
+interface Props {
+	columns: Column[];
+	current?: string;
+}
+
+const { columns, current } = Astro.props;
+---
+
+<ul class="columns">
+	{
+		columns.map((column) => (
+			<li>
+				<a href={columnUrl(column.name)} aria-current={column.name === current ? 'page' : undefined}>
+					<Image class="columns__icon" src={column.icon} alt="" width={64} />
+					<span class="columns__name">{column.name}</span>
+					<span class="columns__count">{column.posts.length} 篇</span>
+					{column.description && <span class="columns__desc">{column.description}</span>}
+				</a>
+			</li>
+		))
+	}
+</ul>

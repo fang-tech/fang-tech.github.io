@@ -181,7 +181,7 @@ a:focus-visible .draw {
 	}
 }
 
-/* ---------- 头版：一屏放完。左边头条和另外两篇，右边系列、标签、项目 ---------- */
+/* ---------- 头版：一屏放完。左边头条和另外两篇，右边系列、标签、栏目 ---------- */
 
 .sr-only {
 	position: absolute;
@@ -318,7 +318,7 @@ a:focus-visible .draw {
 .standfirst,
 .second__title,
 .second__desc,
-.projects__desc {
+.columns__desc {
 	display: -webkit-box;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
@@ -328,7 +328,7 @@ a:focus-visible .draw {
 
 /* 只留一行的用省略号截断 */
 .second__desc,
-.projects__desc {
+.columns__desc {
 	display: block;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -366,7 +366,7 @@ a:focus-visible .draw {
 
 .rows,
 .tags,
-.projects,
+.columns,
 .series {
 	margin: 0;
 	padding: 0;
@@ -404,7 +404,7 @@ a:focus-visible .draw {
 }
 
 .series__name,
-.projects__name,
+.columns__name,
 .tags a {
 	font-size: clamp(15px, 2.2vh, 21px);
 	font-weight: 700;
@@ -412,7 +412,8 @@ a:focus-visible .draw {
 }
 
 .series a:hover .series__name,
-.projects a:hover .projects__name {
+.columns a:hover .columns__name,
+.columns a[aria-current='page'] .columns__name {
 	color: var(--accent);
 }
 
@@ -443,23 +444,40 @@ a:focus-visible .draw {
 	font-weight: 400;
 }
 
-.projects a {
+.columns a {
 	display: grid;
 	/* 这一列不能被里面不折行的文字撑宽 */
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 10px;
 	padding-block: clamp(2px, 0.5vh, 6px);
 	text-decoration: none;
 }
 
-.projects__desc {
+.columns__icon {
+	grid-row: 1 / span 2;
+	width: clamp(24px, 3.6vh, 32px);
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: contain;
+}
+
+.columns__count {
+	color: var(--muted);
+	font-family: var(--font-display), var(--font-serif);
+	font-size: 16px;
+}
+
+.columns__desc {
+	grid-column: 2 / -1;
 	color: var(--muted);
 	font-size: 14px;
 	line-height: 1.5;
 }
 
-/* 屏幕不够高时（常见的 1366×768、1280×720），项目只留名字，首页仍然一屏放完 */
+/* 屏幕不够高时（常见的 1366×768、1280×720），栏目只留名字，首页仍然一屏放完 */
 @media (max-height: 800px) {
-	.home .projects__desc {
+	.home .columns__desc {
 		display: none;
 	}
 }
@@ -961,7 +979,7 @@ article .prose > p:first-child::first-letter {
 	}
 
 	.second__desc,
-	.projects__desc {
+	.columns__desc {
 		white-space: normal;
 	}
 
@@ -969,7 +987,7 @@ article .prose > p:first-child::first-letter {
 	.label a,
 	.series a,
 	.tags a,
-	.projects a {
+	.columns a {
 		min-height: 44px;
 	}
 
@@ -982,7 +1000,7 @@ article .prose > p:first-child::first-letter {
 		display: inline-flex;
 	}
 
-	.projects a {
+	.columns a {
 		align-content: center;
 	}
 

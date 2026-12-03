@@ -1,0 +1,27 @@
+---
+import Columns from '../../components/Columns.astro';
+import PostRows from '../../components/PostRows.astro';
+import Page from '../../layouts/Page.astro';
+import { type Column, getColumns, getPublishedPosts, urlSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const columns = await getColumns(await getPublishedPosts());
+	return columns.map((column) => ({
+		params: { column: urlSlug(column.name) },
+		props: { column, columns },
+	}));
+}
+
+interface Props {
+	column: Column;
+	columns: Column[];
+}
+
+const { column, columns } = Astro.props;
+---
+
+<Page title={column.name} kicker="栏目" note={`${column.posts.length} 篇`} current="columns">
+	{column.description && <p class="standfirst">{column.description}</p>}
+	{column.posts.length === 0 ? <p>这个栏目还没有文章。</p> : <PostRows posts={column.posts} />}
+	<Columns columns={columns} current={column.name} />
+</Page>

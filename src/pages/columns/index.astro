@@ -1,0 +1,11 @@
+---
+import Columns from '../../components/Columns.astro';
+import Page from '../../layouts/Page.astro';
+import { getColumns, getPublishedPosts } from '../../lib/posts';
+
+const columns = await getColumns(await getPublishedPosts());
+---
+
+<Page title="栏目" current="columns">
+	{columns.length === 0 ? <p>还没有栏目。</p> : <Columns columns={columns} />}
+</Page>

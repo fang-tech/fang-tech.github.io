@@ -1,13 +1,13 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import Columns from '../components/Columns.astro';
 import Footer from '../components/Footer.astro';
 import Masthead from '../components/Masthead.astro';
-import Projects from '../components/Projects.astro';
 import SeriesList from '../components/SeriesList.astro';
 import TagCloud from '../components/TagCloud.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { projects } from '../data/projects';
 import {
+	getColumns,
 	getPublishedPosts,
 	groupBySeries,
 	type Post,
@@ -22,13 +22,14 @@ import {
 const SECOND = 2;
 const SERIES = 5;
 const TAGS = 8;
-const PROJECTS = 3;
+const COLUMNS = 3;
 
 const posts = await getPublishedPosts();
 const [lead, ...rest] = posts;
 const second = rest.slice(0, SECOND);
 const series = groupBySeries(posts);
 const tags = tagCounts(posts);
+const columns = await getColumns(posts);
 const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 ---
 
@@ -107,12 +108,13 @@ const numberOf = (post: Post) => posts.length - posts.indexOf(post);
 					)
 				}
 				{
-					projects.length > 0 && (
-						<section id="projects" aria-labelledby="projects-title">
-							<h2 class="label" id="projects-title">
-								项目
+					columns.length > 0 && (
+						<section aria-labelledby="columns">
+							<h2 class="label" id="columns">
+								栏目
+								<a class="draw" href="/columns/">全部 {columns.length} 个 →</a>
 							</h2>
-							<Projects limit={PROJECTS} />
+							<Columns columns={columns.slice(0, COLUMNS)} />
 						</section>
 					)
 				}

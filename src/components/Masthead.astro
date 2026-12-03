@@ -4,7 +4,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import { SITE_TITLE } from '../consts';
 
 interface Props {
-	current?: 'archive' | 'tags' | 'about';
+	current?: 'archive' | 'columns' | 'tags' | 'about';
 	left: string;
 	right: string;
 }
@@ -19,6 +19,7 @@ const mark = (key: Props['current']) => (current === key ? 'page' : undefined);
 		<a class="mast__name" href="/">{SITE_TITLE}</a>
 		<nav class="mast__nav" aria-label="站点">
 			<a href="/archive/" aria-current={mark('archive')}>目录</a>
+			<a href="/columns/" aria-current={mark('columns')}>栏目</a>
 			<a href="/tags/" aria-current={mark('tags')}>标签</a>
 			<a href="/about/" aria-current={mark('about')}>关于</a>
 		</nav>
