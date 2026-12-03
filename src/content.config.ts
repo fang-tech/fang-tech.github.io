@@ -1,10 +1,29 @@
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parse } from 'yaml';
+
+// 测试会用 BLOG_CONTENT_DIR 换成 tests/fixtures 里的文章，平时不用设
+const base = process.env.BLOG_CONTENT_DIR ?? './src/content/blog';
+
+function parseColumns(text: string) {
+	const list: Record<string, unknown>[] = parse(text) ?? [];
+	return list.map((column, order) => ({ ...column, id: String(column.name).trim(), order }));
+}
+
+const columns = defineCollection({
+	loader: file(`${base}/columns.yaml`, { parser: parseColumns }),
+	schema: ({ image }) =>
+		z.object({
+			name: z.string().trim().min(1),
+			icon: image(),
+			description: z.string().default(''),
+			order: z.number(),
+		}),
+});
 
 const blog = defineCollection({
-	// 测试会用 BLOG_CONTENT_DIR 换成 tests/fixtures 里的文章，平时不用设
-	loader: glob({ base: process.env.BLOG_CONTENT_DIR ?? './src/content/blog', pattern: '**/*.{md,mdx}' }),
+	loader: glob({ base, pattern: '**/*.{md,mdx}' }),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
@@ -16,8 +35,9 @@ const blog = defineCollection({
 			tags: z.array(z.string().trim().min(1)).default([]),
 			// 所属系列；不写时用第一个标签
 			series: z.string().trim().min(1).optional(),
+			column: reference('columns').optional(),
 			draft: z.boolean().default(false),
 		}),
 });
 
-export const collections = { blog };
+export const collections = { blog, columns };
