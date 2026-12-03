@@ -1,6 +1,6 @@
 # fang-tech.github.io
 
-用 [Astro](https://astro.build) 构建、通过 GitHub Pages 发布的博客：https://fang-tech.github.io
+用 [Astro](https://astro.build) 构建、通过 GitHub Pages 发布的博客：https://yuan.is-a.dev
 
 ## 文章从哪来
 
